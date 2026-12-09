@@ -98,6 +98,12 @@
 			ajaxAction: queryAction,
 			ajaxData: function ( data ) {
 				ajaxData.paged = data.paged;
+
+				// acf/ajax/query_users reads `page`, not `paged`, so send both to load the next page.
+				if ( type === 'user' ) {
+					ajaxData.page = data.paged;
+				}
+
 				ajaxData.s = data.s;
 				ajaxData.conditional_logic = true;
 				ajaxData.include = $.isNumeric( data.s )

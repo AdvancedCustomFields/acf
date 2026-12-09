@@ -357,7 +357,7 @@
   margin-right: 4px;
 }
 .acf-field-object > .handle .row-options a:hover {
-  color: rgb(4.0632911392, 71.1075949367, 102.9367088608);
+  color: rgb(1.5934475056%, 27.8853313477%, 40.3673368081%);
 }
 .acf-field-object > .handle .row-options a.delete-field {
   color: #a00;
@@ -376,7 +376,7 @@
 }
 .acf-field-object.open > .handle {
   background: #2a9bd9;
-  border: rgb(37.6669322709, 149.6764940239, 211.1330677291) solid 1px;
+  border: rgb(14.7713459886%, 58.6966643231%, 82.7972814624%) solid 1px;
   text-shadow: #268FBB 0 1px 0;
   color: #fff;
   position: relative;
@@ -836,7 +836,7 @@ html[dir=rtl] .acf-field-object.open > .handle {
 .acf-admin-page textarea:where(:not([data-bds-theme] *)):disabled,
 .acf-admin-page select:where(:not([data-bds-theme] *)):disabled {
   background-color: #F9FAFB;
-  color: rgb(128.2255319149, 137.7574468085, 157.7744680851);
+  color: rgb(50.2845223196%, 54.0225281602%, 61.8723404255%);
 }
 .acf-admin-page input[type=text]:where(:not([data-bds-theme] *))::placeholder,
 .acf-admin-page input[type=search]:where(:not([data-bds-theme] *))::placeholder,
@@ -1165,12 +1165,12 @@ html[dir=rtl] .acf-admin-page .acf-switch.-on .acf-switch-slider {
   color: #0783BE;
 }
 .acf-admin-page .button:hover {
-  background-color: rgb(243.16, 249.08, 252.04);
+  background-color: rgb(95.3568627451%, 97.6784313725%, 98.8392156863%);
   border-color: #0783BE;
   color: #0783BE;
 }
 .acf-admin-page .button:focus {
-  background-color: rgb(243.16, 249.08, 252.04);
+  background-color: rgb(95.3568627451%, 97.6784313725%, 98.8392156863%);
   outline: 3px solid #EBF5FA;
   color: #0783BE;
 }
@@ -1926,7 +1926,7 @@ html[dir=rtl] .acf-admin-page .acf-switch.-on .acf-switch-slider {
   z-index: 500;
 }
 .post-type-acf-field-group .acf-field-object:hover {
-  background-color: rgb(247.24, 251.12, 253.06);
+  background-color: rgb(96.9568627451%, 98.4784313725%, 99.2392156863%);
 }
 .post-type-acf-field-group .acf-field-object.open {
   background-color: #fff;
@@ -3132,7 +3132,7 @@ html[dir=rtl] .acf-admin-page .acf-switch.-on .acf-switch-slider {
   border-radius: 8px;
   border-width: 1px;
   border-style: solid;
-  border-color: rgb(219.125, 222.5416666667, 229.375);
+  border-color: rgb(85.931372549%, 87.2712418301%, 89.9509803922%);
   box-shadow: 0px 1px 2px rgba(16, 24, 40, 0.1);
 }
 .post-type-acf-field-group #acf-field-group-fields .acf-field-list-wrap .acf-input-sub .acf-sub-field-list-header {
@@ -3175,7 +3175,7 @@ html[dir=rtl] .acf-admin-page .acf-switch.-on .acf-switch-slider {
 }
 
 .post-type-acf-field-group #acf-field-group-fields .acf-field-list-wrap .acf-input-sub .acf-field-object.open {
-  border-top-color: rgb(219.125, 222.5416666667, 229.375);
+  border-top-color: rgb(85.931372549%, 87.2712418301%, 89.9509803922%);
 }
 
 /*---------------------------------------------------------------------------------------------
@@ -3221,7 +3221,7 @@ html[dir=rtl] .acf-admin-page .acf-switch.-on .acf-switch-slider {
   padding-left: 0;
   border-width: 1px;
   border-style: solid;
-  border-color: rgb(219.125, 222.5416666667, 229.375);
+  border-color: rgb(85.931372549%, 87.2712418301%, 89.9509803922%);
   border-radius: 8px;
   box-shadow: 0px 1px 2px rgba(16, 24, 40, 0.1);
 }
@@ -3377,10 +3377,10 @@ html[dir=rtl] .acf-admin-page .acf-switch.-on .acf-switch-slider {
   background-color: transparent;
 }
 .post-type-acf-field-group #acf-field-group-fields .acf-field-list-wrap .acf-input-sub .acf-field-object .handle:hover {
-  background-color: rgb(248.6, 242, 251);
+  background-color: rgb(97.4901960784%, 94.9019607843%, 98.431372549%);
 }
 .post-type-acf-field-group #acf-field-group-fields .acf-field-list-wrap .acf-input-sub .acf-field-object.open .handle {
-  background-color: rgb(244.76, 234.2, 248.6);
+  background-color: rgb(95.9843137255%, 91.8431372549%, 97.4901960784%);
 }
 .post-type-acf-field-group #acf-field-group-fields .acf-field-list-wrap .acf-input-sub .acf-field-object .settings {
   border-left-color: #BF7DD7;
@@ -3389,10 +3389,10 @@ html[dir=rtl] .acf-admin-page .acf-switch.-on .acf-switch-slider {
   background-color: transparent;
 }
 .post-type-acf-field-group #acf-field-group-fields .acf-field-list-wrap .acf-input-sub .acf-input-sub .acf-field-object .handle:hover {
-  background-color: rgb(234.7348066298, 247.2651933702, 244.1712707182);
+  background-color: rgb(92.052865345%, 96.9667424981%, 95.7534394973%);
 }
 .post-type-acf-field-group #acf-field-group-fields .acf-field-list-wrap .acf-input-sub .acf-input-sub .acf-field-object.open .handle {
-  background-color: rgb(227.3524861878, 244.4475138122, 240.226519337);
+  background-color: rgb(89.1578377207%, 95.8617701224%, 94.2064781714%);
 }
 .post-type-acf-field-group #acf-field-group-fields .acf-field-list-wrap .acf-input-sub .acf-input-sub .acf-field-object .settings {
   border-left-color: #7CCDB9;
@@ -3401,10 +3401,10 @@ html[dir=rtl] .acf-admin-page .acf-switch.-on .acf-switch-slider {
   background-color: transparent;
 }
 .post-type-acf-field-group #acf-field-group-fields .acf-field-list-wrap .acf-input-sub .acf-input-sub .acf-input-sub .acf-field-object .handle:hover {
-  background-color: rgb(252.2544378698, 244.8698224852, 241.7455621302);
+  background-color: rgb(98.9233089686%, 96.0273813667%, 94.8021812275%);
 }
 .post-type-acf-field-group #acf-field-group-fields .acf-field-list-wrap .acf-input-sub .acf-input-sub .acf-input-sub .acf-field-object.open .handle {
-  background-color: rgb(250.5041420118, 238.4118343195, 233.2958579882);
+  background-color: rgb(98.236918436%, 93.494836988%, 91.4885717601%);
 }
 .post-type-acf-field-group #acf-field-group-fields .acf-field-list-wrap .acf-input-sub .acf-input-sub .acf-input-sub .acf-field-object .settings {
   border-left-color: #E29473;
@@ -3413,10 +3413,10 @@ html[dir=rtl] .acf-admin-page .acf-switch.-on .acf-switch-slider {
   background-color: transparent;
 }
 .post-type-acf-field-group #acf-field-group-fields .acf-field-list-wrap .acf-input-sub .acf-input-sub .acf-input-sub .acf-input-sub .acf-field-object .handle:hover {
-  background-color: rgb(249.8888888889, 250.6666666667, 251.1111111111);
+  background-color: rgb(97.9956427015%, 98.3006535948%, 98.4749455338%);
 }
 .post-type-acf-field-group #acf-field-group-fields .acf-field-list-wrap .acf-input-sub .acf-input-sub .acf-input-sub .acf-input-sub .acf-field-object.open .handle {
-  background-color: rgb(244.0962962963, 245.7555555556, 246.7037037037);
+  background-color: rgb(95.7240377633%, 96.3747276688%, 96.746550472%);
 }
 .post-type-acf-field-group #acf-field-group-fields .acf-field-list-wrap .acf-input-sub .acf-input-sub .acf-input-sub .acf-input-sub .acf-field-object .settings {
   border-left-color: #A3B1B9;

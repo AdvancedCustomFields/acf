@@ -1,15 +1,3 @@
-/*
- * Link — Base Design System node 2098:26412.
- *
- * Every value below is a semantic token read from Figma dev mode. The Figma
- * component has no padding and no underline in any state — the only
- * differences between states are the label colour and, for Focus, a
- * bg-primary fill behind a radius-xs focus ring.
- *
- * Figma leaves the two icon instances' fills unbound, so they take the colour
- * of the surrounding label; `currentColor` reproduces that.
- */
-
 .link {
 	display: inline-flex;
 	align-items: center;
@@ -25,14 +13,6 @@
 		box-shadow 120ms ease;
 }
 
-/*
- * wp-admin's common.css styles `a:focus` (colour, a two-ring box-shadow and a
- * transparent outline) and `a:active` (colour) at (0,1,1), which beats
- * `.link` (0,1,0). `:hover` and `:focus-visible` below already win at (0,2,0);
- * these restate the resting look for the two states that would otherwise fall
- * through — a mouse-focused link and a pressed one. Order matters: the hover
- * and focus-visible rules come after, at the same specificity, and win.
- */
 .link:focus {
 	box-shadow: none;
 	color: var(--text-accent);
@@ -64,10 +44,6 @@
 	height: 100%;
 }
 
-/* --------------------------------------------------------------------------
- * Sizes
- * ------------------------------------------------------------------------ */
-
 .sm {
 	font-size: var(--label-sm-font-size);
 	line-height: var(--label-sm-line-height);
@@ -96,15 +72,10 @@
 	letter-spacing: var(--label-lg-letter-spacing);
 }
 
-/* Figma keeps the Lg icon at size-sm, the same as Md. */
 .lg .icon {
 	width: var(--size-sm);
 	height: var(--size-sm);
 }
-
-/* --------------------------------------------------------------------------
- * Disabled — an anchor cannot be natively disabled, so this is a class.
- * ------------------------------------------------------------------------ */
 
 .disabled,
 .disabled:hover {

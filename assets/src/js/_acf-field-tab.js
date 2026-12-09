@@ -230,13 +230,10 @@
 					ulClass = 'acf-field-settings-tab-bar';
 				}
 
-				this.$el = $(
-					'<div class="acf-tab-wrap -' +
-						placement +
-						'"><ul class="' +
-						ulClass +
-						'"></ul></div>'
-				);
+				// Build with addClass() rather than an HTML string: placement comes from a data attribute in the DOM.
+				this.$el = $( '<div class="acf-tab-wrap"></div>' )
+					.addClass( '-' + placement )
+					.append( $( '<ul></ul>' ).addClass( ulClass ) );
 			}
 
 			// append

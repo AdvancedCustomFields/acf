@@ -936,7 +936,7 @@ a.acf-icon.dark.-minus:hover, a.acf-icon.dark.-cancel:hover {
   margin: 5px 0 15px;
   padding: 3px 12px;
   background: #2a9bd9;
-  border-left: rgb(31.4900398406, 125.1314741036, 176.5099601594) solid 3px;
+  border-left: rgb(12.3490352316%, 49.0711663151%, 69.2195922194%) solid 3px;
 }
 .acf-notice p {
   font-size: 13px;
@@ -962,15 +962,15 @@ a.acf-icon.dark.-minus:hover, a.acf-icon.dark.-cancel:hover {
 }
 .acf-notice.-error {
   background: #d94f4f;
-  border-color: rgb(201.4953271028, 43.5046728972, 43.5046728972);
+  border-color: rgb(79.0177753344%, 17.0606560381%, 17.0606560381%);
 }
 .acf-notice.-success {
   background: #49ad52;
-  border-color: rgb(57.8658536585, 137.1341463415, 65);
+  border-color: rgb(22.6924916308%, 53.7780966045%, 25.4901960784%);
 }
 .acf-notice.-warning {
   background: #fd8d3b;
-  border-color: rgb(252.4848484848, 111.6363636364, 8.5151515152);
+  border-color: rgb(99.0136660725%, 43.7789661319%, 3.339275104%);
 }
 
 .acf-admin-single-taxonomy .notice-success .acf-item-saved-links,
@@ -1325,7 +1325,7 @@ html[dir=rtl] #acf-popup .acf-popup-box .title .acf-icon {
   background-color: #DD1243;
 }
 #acf-popup .acf-confirm-popup .inner .acf-actions .acf-btn.acf-confirm:hover {
-  background-color: rgb(173.8410041841, 14.1589958159, 52.7029288703);
+  background-color: rgb(68.1729428173%, 5.5525473788%, 20.6678152433%);
 }
 @media only screen and (max-width: 782px) {
   #acf-popup .acf-confirm-popup {
@@ -2428,7 +2428,7 @@ body.acf-admin-page #wpwrap #wpcontent {
 .acf-admin-page textarea:where(:not([data-bds-theme] *)):disabled,
 .acf-admin-page select:where(:not([data-bds-theme] *)):disabled {
   background-color: #F9FAFB;
-  color: rgb(128.2255319149, 137.7574468085, 157.7744680851);
+  color: rgb(50.2845223196%, 54.0225281602%, 61.8723404255%);
 }
 .acf-admin-page input[type=text]:where(:not([data-bds-theme] *))::placeholder,
 .acf-admin-page input[type=search]:where(:not([data-bds-theme] *))::placeholder,
@@ -2757,12 +2757,12 @@ html[dir=rtl] .acf-admin-page .acf-switch.-on .acf-switch-slider {
   color: #0783BE;
 }
 .acf-admin-page .button:hover {
-  background-color: rgb(243.16, 249.08, 252.04);
+  background-color: rgb(95.3568627451%, 97.6784313725%, 98.8392156863%);
   border-color: #0783BE;
   color: #0783BE;
 }
 .acf-admin-page .button:focus {
-  background-color: rgb(243.16, 249.08, 252.04);
+  background-color: rgb(95.3568627451%, 97.6784313725%, 98.8392156863%);
   outline: 3px solid #EBF5FA;
   color: #0783BE;
 }
@@ -3666,7 +3666,7 @@ html[dir=rtl] .acf-admin-page .acf-switch.-on .acf-switch-slider {
 *
 *--------------------------------------------------------------------------------------------*/
 .acf-internal-post-type .row-actions a:hover {
-  color: rgb(4.0632911392, 71.1075949367, 102.9367088608);
+  color: rgb(1.5934475056%, 27.8853313477%, 40.3673368081%);
 }
 .acf-internal-post-type .row-actions .trash a {
   color: #a00;
@@ -3686,7 +3686,7 @@ html[dir=rtl] .acf-admin-page .acf-switch.-on .acf-switch-slider {
 *--------------------------------------------------------------------------------------------*/
 .acf-internal-post-type #the-list tr:hover td,
 .acf-internal-post-type #the-list tr:hover th {
-  background-color: rgb(247.24, 251.12, 253.06);
+  background-color: rgb(96.9568627451%, 98.4784313725%, 99.2392156863%);
 }
 
 /*---------------------------------------------------------------------------------------------
@@ -4984,7 +4984,7 @@ html[dir=rtl] .acf-admin-page .acf-switch.-on .acf-switch-slider {
   border-color: #0783BE;
 }
 .acf-btn.acf-btn-secondary:hover {
-  background-color: rgb(243.16, 249.08, 252.04);
+  background-color: rgb(95.3568627451%, 97.6784313725%, 98.8392156863%);
 }
 .acf-btn.acf-btn-muted {
   background-color: #667085;
@@ -5057,7 +5057,7 @@ html[dir=rtl] .acf-admin-page .acf-switch.-on .acf-switch-slider {
 *
 *---------------------------------------------------------------------------------------------*/
 .acf-btn.acf-delete-field-group:hover {
-  background-color: rgb(250.9609756098, 237.4390243902, 237.4390243902);
+  background-color: rgb(98.4160688666%, 93.1133428981%, 93.1133428981%);
   border-color: #D13737 !important;
   color: #D13737 !important;
 }
@@ -7643,7 +7643,7 @@ h3.acf-sub-field-list-title:before,
 }
 .acf-admin-page .acf-field-setting-schema_output_format .select2-container--disabled .select2-selection__rendered {
   background-color: #F9FAFB !important;
-  color: rgb(128.2255319149, 137.7574468085, 157.7744680851);
+  color: rgb(50.2845223196%, 54.0225281602%, 61.8723404255%);
 }
 
 /**

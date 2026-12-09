@@ -1,7 +1,3 @@
-/*
- * PageContent — engineering layout shell (no Figma component).
- */
-
 .container {
 	box-sizing: border-box;
 	display: flex;
@@ -16,10 +12,6 @@
 	width: 100%;
 	max-width: var(--bds-page-width-max, 1280px);
 	min-width: var(--bds-page-width-min, 920px);
-	/*
-	 * Side + bottom + top padding frame the column. Pass paddingTop="none"
-	 * when content sits flush under PageHeader (border separates).
-	 */
 	padding-inline: var(--space-3xl);
 	padding-block: var(--space-3xl);
 }
@@ -67,10 +59,6 @@
 	flex-direction: column;
 	gap: var(--space-2xl);
 	flex-shrink: 0;
-	/*
-	 * 402px = 400px content + 2px border — sections expect a 400px sidebar.
-	 * Not on the size scale; engineering constant from pds-react.
-	 */
 	width: 402px;
 }
 

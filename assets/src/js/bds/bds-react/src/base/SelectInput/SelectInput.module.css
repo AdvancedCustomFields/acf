@@ -1,18 +1,3 @@
-/*
- * Select input — Base Design System node 3196:173592.
- *
- * The field shell (label, bordered container, padded input area, sizes,
- * invalid state) is byte-for-byte the Text input shell — same radius, fill,
- * border, shadow, padding and heights — so it is composed from
- * ../field/field.module.css rather than restated. The floating list is the
- * `Dropdown menu` component, composed from ../menu/menu.module.css.
- *
- * What is specific to Select: the container is a <button>, so the disabled
- * surface keys off `:disabled` on the container itself rather than on a child
- * control, and the trailing chevron is fg-secondary — not the fg-quaternary
- * the shell gives in-field icons.
- */
-
 .field {
 	composes: field from "../field/field.module.css";
 }
@@ -60,12 +45,6 @@
 
 .list {
 	composes: list boundedList from "../menu/menu.module.css";
-	/*
-	 * Zag holds DOM focus on the list (the rows are an
-	 * `aria-activedescendant` cursor), so the browser draws its focus ring
-	 * here: square, and clipped by the rounded popover. As on the menu's
-	 * panel, focus belongs to the highlighted row, never the surface.
-	 */
 	outline: none;
 }
 
@@ -73,12 +52,10 @@
 	composes: empty from "../menu/menu.module.css";
 }
 
-/* The no-results live region while there are results: present but boxless. */
 .status {
 	margin: 0;
 }
 
-/* The selected value, or the placeholder when there is none. */
 .value {
 	overflow: hidden;
 	min-width: 0;
@@ -107,10 +84,6 @@
 	height: 100%;
 }
 
-/*
- * Disabled. The shell's rule targets a disabled child control; here the
- * container is the control.
- */
 .container:disabled {
 	border-color: var(--border-disabled);
 	background-color: var(--bg-disabled);
@@ -126,7 +99,6 @@
 	color: var(--fg-disabled);
 }
 
-/* Ark hides the closed list with `hidden`; nothing should reserve space. */
 .positioner[hidden] {
 	display: none;
 }

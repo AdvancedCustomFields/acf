@@ -132,6 +132,26 @@
 					window.dispatchEvent( event );
 				} );
 
+				const rebuild = function () {
+					acf.tinymce.rebuildIfDetached( ed, args );
+				};
+
+				// Rebuild the editor if something moves its iframe, which gives the iframe a new, blank document.
+				// "PreInit" is the first event after the iframe exists, and fires even if a move stops "init" firing.
+				ed.on( 'PreInit', function () {
+					// Inline editors have no iframe.
+					if ( ! ed.iframeElement ) {
+						return;
+					}
+
+					ed.iframeElement.addEventListener( 'load', function () {
+						// Let whatever moved the iframe finish first.
+						setTimeout( rebuild, 0 );
+					} );
+				} );
+
+				ed.on( 'init', rebuild );
+
 				// Temporarily comment out. May not be necessary due to wysiwyg field actions.
 				//ed.on('unload', function(e) {
 				//	acf.tinymce.remove( id );
@@ -319,6 +339,54 @@
 			if ( typeof jQuery !== 'undefined' ) {
 				jQuery( document ).triggerHandler( 'quicktags-init', [ ed ] );
 			}
+		},
+
+		/**
+		 * Rebuilds a TinyMCE editor whose iframe has been given a new document.
+		 *
+		 * Moving an iframe in the DOM reloads it. TinyMCE keeps editing the document it built, which is no longer on
+		 * screen, so the Visual tab is blank and can't be clicked. If the move happens while the editor is starting,
+		 * it never finishes initializing. The block editor moves each meta box into its pane this way before WP 7.2,
+		 * and in browsers without `Element.moveBefore()`, and moves it again when the pane remounts.
+		 *
+		 * @since 6.8.13
+		 *
+		 * @param {Object} ed   The TinyMCE editor.
+		 * @param {Object} args The args the editor was initialized with.
+		 * @return {boolean} True if the editor was rebuilt.
+		 */
+		rebuildIfDetached: function ( ed, args ) {
+			const iframe = ed.iframeElement;
+
+			// Bail early if the editor has since been removed or replaced, or still has its document.
+			if (
+				ed.removed ||
+				window.tinymce.get( ed.id ) !== ed ||
+				! iframe ||
+				ed.getDoc() === iframe.contentDocument
+			) {
+				return false;
+			}
+
+			const id = ed.id;
+			const $textarea = $( '#' + id );
+			const value = $textarea.val();
+			const isHidden = ed.isHidden();
+			const wasInitialized = ed.initialized;
+
+			// In the Text tab, destroying the editor overwrites the textarea with stale Visual content,
+			// so restore the textarea's value unless an initialized Visual editor was active.
+			ed.destroy();
+			if ( ! wasInitialized || isHidden ) {
+				$textarea.val( value );
+			}
+
+			// In the Text tab, switching to Visual creates the editor again.
+			if ( ! isHidden ) {
+				this.initializeTinymce( id, $.extend( {}, args, { mode: 'visual' } ) );
+			}
+
+			return true;
 		},
 
 		disable: function ( id ) {

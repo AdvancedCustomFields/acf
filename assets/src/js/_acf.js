@@ -704,6 +704,16 @@
 	};
 
 	/**
+	 * Returns true if the key could reach or replace an object's prototype when used as a property name.
+	 *
+	 * @param {string} key The key to check.
+	 * @return {boolean} Whether the key is __proto__, constructor or prototype.
+	 */
+	const isPrototypeKey = function ( key ) {
+		return key === '__proto__' || key === 'constructor' || key === 'prototype';
+	};
+
+	/**
 	 *  serialize
 	 *
 	 *  description
@@ -722,6 +732,12 @@
 		// vars
 		var keys = name.match( /([^\[\]])+/g );
 		if ( ! keys ) return;
+
+		// Skip inputs whose name could write to Object.prototype. Input names can contain stored values.
+		if ( keys.some( isPrototypeKey ) ) {
+			return;
+		}
+
 		var length = keys.length;
 		var ref = obj;
 
@@ -2056,6 +2072,20 @@
 
 	acf.isLocked = function ( $el, type ) {
 		return getLocks( $el, type ).length > 0;
+	};
+
+	/**
+	 * Returns the keys of the locks on an element for a given type, e.g. to give a new input the
+	 * same "disabled" locks as the inputs around it.
+	 *
+	 * @since 6.8.13
+	 *
+	 * @param {jQuery} $el  The element.
+	 * @param {string} type The type of lock such as "disabled".
+	 * @return {string[]} The lock keys. A copy, so changing it doesn't change the element's locks.
+	 */
+	acf.getLocks = function ( $el, type ) {
+		return getLocks( $el, type ).slice();
 	};
 
 	/**

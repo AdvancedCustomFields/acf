@@ -1,20 +1,3 @@
-/*
- * Toast — Base Design System node 2101:28589.
- *
- * The card surface is the same for every Type: bg-primary + border-blend. Type
- * only drives inner styling — mainly the leading icon (Style=Gray on Neutral,
- * Style=Accent contained icon on Info, semantic colours on the rest). Do not
- * expect Alert-style surface shifts per type.
- *
- * The icon sits in a contained-icon-shaped box, but it is NOT `ContainedIcon`.
- * Upstream the `Info` toast uses a `Style=Accent` contained icon — accent
- * subtle fills, not the info family. The icon box is built here from the tokens
- * Toast actually binds so all five types stay consistent.
- *
- * The surface width is fixed at 360px in Figma. Width is the toaster's
- * concern — the component fills whatever it is given and the toaster caps it.
- */
-
 .toast {
 	display: flex;
 	box-sizing: border-box;
@@ -34,10 +17,6 @@
 	gap: var(--space-xs);
 	min-width: 0;
 }
-
-/* --------------------------------------------------------------------------
- * Icon
- * ------------------------------------------------------------------------ */
 
 .iconBox {
 	display: inline-flex;
@@ -66,10 +45,6 @@
 	width: 100%;
 	height: 100%;
 }
-
-/* --------------------------------------------------------------------------
- * Copy
- * ------------------------------------------------------------------------ */
 
 .body {
 	display: flex;
@@ -105,25 +80,14 @@
 	color: var(--text-secondary);
 }
 
-/*
- * Title only — no description or actions. Figma draws only the full card, where
- * the copy fills the 32px icon's height; a lone 16px title would sit on the
- * icon's top edge, so it and the close control centre on the icon instead.
- */
 .titleOnly,
 .titleOnly .content {
 	align-items: center;
 }
 
-/* Close control — `InteractiveIcon` in markup; class is layout-only here. */
-
 .close {
 	flex: none;
 }
-
-/* --------------------------------------------------------------------------
- * Types — only the icon box changes; the surface and copy are shared.
- * ------------------------------------------------------------------------ */
 
 .info {
 	--toast-icon-bg: var(--bg-accent-subtle);
@@ -131,8 +95,6 @@
 	--toast-icon-fg: var(--fg-accent);
 }
 
-/* Neutral uses a bare Gray icon, not a contained box. Icon tokens are our
- * convention; the card surface is `bg-primary` for every type, same as Figma. */
 .neutral {
 	--toast-icon-bg: var(--bg-secondary);
 	--toast-icon-border: var(--border-subtle);

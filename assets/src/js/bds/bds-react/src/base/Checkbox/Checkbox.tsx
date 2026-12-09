@@ -14,46 +14,13 @@ export interface CheckboxProps extends Omit<
 	InputHTMLAttributes< HTMLInputElement >,
 	'type' | 'children'
 > {
-	/**
-	 * Inline label. Maps to the Figma `Checkbox with label` component
-	 * (`2095:2022`); omit for the bare control.
-	 */
 	label?: ReactNode;
-	/**
-	 * Secondary text after the label — "(Private)" in the design. Maps to the
-	 * nested Label's `Sub label`. Ignored without `label`.
-	 */
 	subLabel?: ReactNode;
-	/** Supporting text below the label. Maps to that component's `Hint text`. */
 	hint?: ReactNode;
-	/**
-	 * Neither checked nor unchecked. Maps to the Figma `Intermediate` variant.
-	 * Set on the DOM node as the native `indeterminate` property — it has no
-	 * HTML attribute.
-	 */
 	indeterminate?: boolean;
-	/** Class for the label wrapper. `className` goes on the `<input>`. */
 	wrapperClassName?: string;
 }
 
-/**
- * A binary selection control supporting checked, unchecked and indeterminate
- * states.
- *
- * Figma: Base Design System — `Checkbox` (`629:8492`), `Checkbox with label`
- * (`2095:2022`).
- *
- * A native `<input type="checkbox">` styled with `appearance: none`, so
- * keyboard behaviour, form participation and the indeterminate state are all
- * the browser's. Figma's Checked / Intermediate / State axes map onto
- * `:checked`, `:indeterminate`, `:hover`, `:focus-visible` and `:disabled`.
- *
- * @example
- * <Checkbox label="Email me updates" />
- * <Checkbox label="Select all" indeterminate />
- * <Checkbox label="Analytics" hint="Anonymous usage data only." />
- * <Checkbox label="Sessions" subLabel="(Private)" />
- */
 export const Checkbox = forwardRef< HTMLInputElement, CheckboxProps >(
 	function Checkbox(
 		{
@@ -73,7 +40,6 @@ export const Checkbox = forwardRef< HTMLInputElement, CheckboxProps >(
 		const inputId = id ?? generatedId;
 		const hintId = `${ inputId }-hint`;
 
-		// `indeterminate` is a DOM property, not an attribute — React cannot set it.
 		useEffect( () => {
 			if ( innerRef.current )
 				innerRef.current.indeterminate = indeterminate;
@@ -133,32 +99,14 @@ export const Checkbox = forwardRef< HTMLInputElement, CheckboxProps >(
 );
 
 export interface CheckboxGroupProps {
-	/** Group label, rendered as the fieldset legend. */
 	label?: ReactNode;
-	/** Supporting text below the group label. */
 	hint?: ReactNode;
-	/**
-	 * Accessible name for the group when Figma's `Label` is off and the
-	 * surrounding UI titles it. Ignored when `label` is set.
-	 */
 	'aria-label'?: string;
-	/**
-	 * Id of an element elsewhere that names the group. Ignored when `label`
-	 * is set; wins over `aria-label`.
-	 */
 	'aria-labelledby'?: string;
 	children: ReactNode;
 	className?: string;
 }
 
-/**
- * A stack of checkboxes under a shared label.
- *
- * Figma: Base Design System — `Checkbox group` (`2162:1027`).
- *
- * Renders a `<fieldset>`/`<legend>`, which is what associates the label with
- * the whole group for assistive technology.
- */
 export function CheckboxGroup( {
 	label,
 	hint,
@@ -167,7 +115,6 @@ export function CheckboxGroup( {
 	children,
 	className,
 }: CheckboxGroupProps ) {
-	// A visible legend names the fieldset; without one, take the outside name.
 	let nameProps = {};
 	if ( ! label && labelledBy ) {
 		nameProps = { 'aria-labelledby': labelledBy };

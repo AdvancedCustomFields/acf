@@ -776,6 +776,11 @@
       ajaxAction: queryAction,
       ajaxData: function (data) {
         ajaxData.paged = data.paged;
+
+        // acf/ajax/query_users reads `page`, not `paged`, so send both to load the next page.
+        if (type === 'user') {
+          ajaxData.page = data.paged;
+        }
         ajaxData.s = data.s;
         ajaxData.conditional_logic = true;
         ajaxData.include = $.isNumeric(data.s) ? Number(data.s) : '';
@@ -2406,7 +2411,8 @@
         var $table = this.$el.closest('table');
         var $newLabel = $('<div class="acf-accordion-title"/>');
         var $newInput = $('<div class="acf-accordion-content"/>');
-        var $newTable = $('<table class="' + $table.attr('class') + '"/>');
+        // Copy the class with attr() rather than an HTML string: it comes from the DOM.
+        const $newTable = $('<table></table>').attr('class', $table.attr('class'));
         var $newWrap = $('<tbody/>');
 
         // dom
@@ -2752,17 +2758,51 @@
         val = val ? [val] : [];
       }
 
-      // Uncheck all checkboxes first.
-      this.$inputs().each(function () {
+      // Input values are strings, so compare as strings: a stored 1 should check the "1" choice.
+      val = val.map(String);
+
+      // Regular choices. Custom rows are handled below: their checkbox's value is "on", not the
+      // custom value, so matching it against val would get them wrong.
+      const matched = [];
+      this.$inputs().not('.acf-checkbox-custom').each(function () {
         const $input = $(this);
         const checked = val.includes($input.val());
         $input.prop('checked', checked);
         if (checked) {
+          matched.push($input.val());
           $input.parent('label').addClass('selected');
         } else {
           $input.parent('label').removeClass('selected');
         }
       });
+
+      // Custom values. Like the PHP render, each value that matches no choice gets a checked custom
+      // row: reuse a row that already holds it, and add a row for each new one. Rows whose value
+      // is gone are switched off. Empty rows are left alone: the user may be about to type in one.
+      const $addRow = this.$('.acf-add-checkbox').parent('li');
+      if ($addRow.length) {
+        const remaining = val.filter(value => !matched.includes(value));
+        this.$('.acf-checkbox-custom').each((index, checkbox) => {
+          const $checkbox = $(checkbox);
+          const text = $checkbox.next('input[type="text"]').val();
+          const position = remaining.indexOf(text);
+          if (position !== -1) {
+            remaining.splice(position, 1);
+            this.setCustomRowChecked($checkbox, true);
+          } else if (text !== '') {
+            this.setCustomRowChecked($checkbox, false);
+          }
+        });
+
+        // New rows take the field's disabled locks (e.g. from conditional logic), like its other
+        // inputs, so they stay disabled until every rule hiding the field is lifted.
+        const locks = acf.getLocks(this.$input(), 'disabled');
+        remaining.forEach(value => {
+          const $row = this.$customRow(value);
+          locks.forEach(key => acf.disable($row.find('input[type="text"]'), key));
+          $addRow.before($row);
+        });
+      }
 
       // Update toggle state.
       const $toggle = this.$toggle();
@@ -2773,7 +2813,9 @@
     },
     getValue: function () {
       var val = [];
-      this.$(':checked').each(function () {
+      // The "Toggle All" and custom row checkboxes have no value of their own (they'd read "on").
+      // A checked custom row holds its value in the text input beside its checkbox.
+      this.$(':checked:not(.acf-checkbox-toggle):not(.acf-checkbox-custom), .acf-checkbox-custom:checked + input[type="text"]').each(function () {
         val.push($(this).val());
       });
       return val.length ? val : false;
@@ -2803,9 +2845,19 @@
         }
       }
     },
+    /**
+     * Builds a custom value row: a checked checkbox and an enabled text input holding the value.
+     *
+     * @param {string} value The custom value.
+     * @return {jQuery} The row's <li>.
+     */
+    $customRow: function (value) {
+      const $row = $('<li><input class="acf-checkbox-custom" type="checkbox" checked="checked" /><input type="text" name="' + acf.strEscape(this.getInputName()) + '[]" /></li>');
+      $row.find('input[type="text"]').val(value);
+      return $row;
+    },
     onClickAdd: function (e, $el) {
-      var html = '<li><input class="acf-checkbox-custom" type="checkbox" checked="checked" /><input type="text" name="' + this.getInputName() + '[]" /></li>';
-      $el.parent('li').before(html);
+      $el.parent('li').before(this.$customRow(''));
       $el.parent('li').parent().find('input[type="text"]').last().trigger('focus');
     },
     onClickToggle: function (e, $el) {
@@ -2821,21 +2873,27 @@
       $el.prop('checked', shouldCheckAll);
     },
     onClickCustom: function (e, $el) {
-      var checked = $el.prop('checked');
-      var $text = $el.next('input[type="text"]');
+      this.setCustomRowChecked($el, $el.prop('checked'));
+    },
+    /**
+     * Switches a custom value row on or off. Its text input is only submitted while the row is
+     * on, and an empty row is removed when switched off.
+     *
+     * @param {jQuery}  $checkbox The row's .acf-checkbox-custom checkbox.
+     * @param {boolean} checked   Whether the row is on.
+     */
+    setCustomRowChecked: function ($checkbox, checked) {
+      const $text = $checkbox.next('input[type="text"]');
+      $checkbox.prop('checked', checked);
 
-      // checked
+      // Lock-aware, so the text stays disabled while conditional logic hides the field.
       if (checked) {
-        $text.prop('disabled', false);
-
-        // not checked
+        acf.enable($text, 'checkbox-custom');
       } else {
-        $text.prop('disabled', true);
-
-        // remove
-        if ($text.val() == '') {
-          $el.parent('li').remove();
-        }
+        acf.disable($text, 'checkbox-custom');
+      }
+      if (!checked && $text.val() === '') {
+        $checkbox.parent('li').remove();
       }
     },
     onKeyDownInput: function (e, $el) {
@@ -4224,20 +4282,25 @@
       });
     },
     renderIconHTML(tab, icon) {
-      const id = acf.strEscape(`${this.get('name')}-${icon.key}`);
-      const key = acf.strEscape(icon.key);
-      const label = acf.strEscape(icon.label);
-      const url = acf.strEscape(icon.url);
-      let classes = `dashicons ${key}`;
-      let style = '';
+      // Build with attr() and text() rather than an HTML string: the tab and icon data come from the DOM. The
+      // attributes, their order and the whitespace between children match the previous template, and it
+      // still returns an HTML string, as callers and subclasses expect.
+      const id = `${this.get('name')}-${icon.key}`;
+      const $icon = $('<div></div>').attr('class', `${'dashicons' !== tab ? tab : 'dashicons'} ${icon.key} acf-icon-picker-list-icon`).attr('role', 'radio').attr('data-icon', icon.key).attr('style', '').attr('title', icon.label);
       if ('dashicons' !== tab) {
-        classes = `${tab} ${key}`;
-        style = `background: center / contain url( ${url} ) no-repeat;`;
+        // Quote and escape the URL so it can't end the url() or add other CSS.
+        const url = String(icon.url || '').replace(/["\\\n\r\f]/g, c => `\\${c.charCodeAt(0).toString(16)} `);
+        // Longhands of the previous `background: center / contain url() no-repeat` shorthand.
+        $icon.css({
+          'background-color': 'transparent',
+          'background-image': `url("${url}")`,
+          'background-position': 'center',
+          'background-size': 'contain',
+          'background-repeat': 'no-repeat'
+        });
       }
-      return `<div class="${classes} acf-icon-picker-list-icon" role="radio" data-icon="${key}" style="${style}" title="${label}">
-				<label for="${id}">${label}</label>
-				<input id="${id}" type="radio" class="acf-icon-picker-list-icon-radio" name="acf-icon-picker-list-icon-radio" value="${key}">
-			</div>`;
+      $icon.append(document.createTextNode('\n\t\t\t\t'), $('<label></label>').attr('for', id).text(icon.label), document.createTextNode('\n\t\t\t\t'), $('<input>').attr('id', id).attr('type', 'radio').attr('class', 'acf-icon-picker-list-icon-radio').attr('name', 'acf-icon-picker-list-icon-radio').attr('value', icon.key), document.createTextNode('\n\t\t\t'));
+      return $icon[0].outerHTML;
     },
     renderIconList($iconList) {
       // Get the icons for the current tab.
@@ -4263,7 +4326,10 @@
           };
         });
       } else {
-        const $iconList = this.$(`.acf-icon-list[data-parent-tab="${tab}"]`);
+        // Match with filter() rather than an attribute selector: the tab comes from the DOM.
+        const $iconList = this.$('.acf-icon-list').filter(function () {
+          return $(this).attr('data-parent-tab') === String(tab);
+        });
         if ($iconList.length !== 0) {
           const iconsData = $iconList.data('icons');
           icons = Array.isArray(iconsData) ? iconsData : [];
@@ -5276,7 +5342,7 @@
     },
     newValue: function (props) {
       const id = acf.strEscape(String(props.id));
-      return ['<li>', '<input type="hidden" name="' + this.getInputName() + '[]" value="' + id + '" />', '<span tabindex="0" data-id="' + id + '" class="acf-rel-item acf-rel-item-remove">' + props.text, '<a href="#" class="acf-icon -minus small dark" data-name="remove_item"></a>', '</span>', '</li>'].join('');
+      return ['<li>', '<input type="hidden" name="' + acf.strEscape(this.getInputName()) + '[]" value="' + id + '" />', '<span tabindex="0" data-id="' + id + '" class="acf-rel-item acf-rel-item-remove">' + props.text, '<a href="#" class="acf-icon -minus small dark" data-name="remove_item"></a>', '</span>', '</li>'].join('');
     },
     initialize: function () {
       // Delay initialization until "interacted with" or "in view".
@@ -5905,7 +5971,9 @@
         if (this.get('key') === 'acf_field_settings_tabs') {
           ulClass = 'acf-field-settings-tab-bar';
         }
-        this.$el = $('<div class="acf-tab-wrap -' + placement + '"><ul class="' + ulClass + '"></ul></div>');
+
+        // Build with addClass() rather than an HTML string: placement comes from a data attribute in the DOM.
+        this.$el = $('<div class="acf-tab-wrap"></div>').addClass('-' + placement).append($('<ul></ul>').addClass(ulClass));
       }
 
       // append
@@ -6278,8 +6346,9 @@
       // step 1.
       var step1 = function () {
         // popup
+        // The popup renders its title as HTML, and this one comes from the DOM, so escape it.
         popup = acf.newPopup({
-          title: $el.attr('title'),
+          title: acf.strEscape($el.attr('title') || ''),
           loading: true,
           width: '300px'
         });
@@ -6444,7 +6513,9 @@
       }
 
       // create new li
-      var $li = $(['<li data-id="' + term.term_id + '">', '<label>', '<input type="' + this.get('ftype') + '" value="' + term.term_id + '" name="' + name + '" /> ', '<span>' + term.term_name + '</span>', '</label>', '</li>'].join(''));
+      var $li = $(['<li data-id="' + term.term_id + '">', '<label>',
+      // The input type and name come from the DOM, so escape them.
+      '<input type="' + acf.strEscape(this.get('ftype')) + '" value="' + term.term_id + '" name="' + acf.strEscape(name) + '" /> ', '<span>' + term.term_name + '</span>', '</label>', '</li>'].join(''));
 
       // find parent
       if (term.term_parent) {
@@ -6835,6 +6906,13 @@
       var oldId = $textarea.attr('id');
       var newId = acf.uniqueId('acf-editor-');
 
+      // The destructive rename below find-and-replaces oldId in the wrapper's HTML and re-parses it, so oldId
+      // must not be able to change the markup. ACF's own IDs are word characters and hyphens; anything else
+      // isn't ACF markup.
+      if (!/^[\w-]+$/.test(oldId || '')) {
+        return;
+      }
+
       // Backup textarea data.
       var inputData = $textarea.data();
       var inputVal = $textarea.val();
@@ -6854,31 +6932,8 @@
       // fixes bug where conditional logic "disabled" is lost during "screen_check"
       this.$input().data(inputData).val(inputVal);
 
-      // initialize
+      // initialize (the editor rebuilds itself if the block editor moves its meta box, see acf.tinymce.rebuildIfDetached)
       acf.tinymce.initialize(newId, args);
-
-      /**
-       * If in the Gutenberg/block editor, handle toggling distraction free mode,
-       * which requires TinyMCE to be destroyed and re-initialized.
-       */
-      if (!acf.isGutenbergPostEditor()) {
-        return;
-      }
-      let hasInitialized = true;
-      wp.data.subscribe(() => {
-        const isDistractionFree = wp.data.select('core/edit-post').isFeatureActive('distractionFree');
-        if (isDistractionFree) {
-          hasInitialized = false;
-          return;
-        }
-        if (!hasInitialized) {
-          hasInitialized = true;
-          setTimeout(() => {
-            tinymce.get(newId).destroy();
-            acf.tinymce.initialize(newId, args);
-          }, 10);
-        }
-      });
     },
     onMousedown: function (e) {
       // prevent default
@@ -10730,6 +10785,23 @@
           const event = new MouseEvent('mouseup');
           window.dispatchEvent(event);
         });
+        const rebuild = function () {
+          acf.tinymce.rebuildIfDetached(ed, args);
+        };
+
+        // Rebuild the editor if something moves its iframe, which gives the iframe a new, blank document.
+        // "PreInit" is the first event after the iframe exists, and fires even if a move stops "init" firing.
+        ed.on('PreInit', function () {
+          // Inline editors have no iframe.
+          if (!ed.iframeElement) {
+            return;
+          }
+          ed.iframeElement.addEventListener('load', function () {
+            // Let whatever moved the iframe finish first.
+            setTimeout(rebuild, 0);
+          });
+        });
+        ed.on('init', rebuild);
 
         // Temporarily comment out. May not be necessary due to wysiwyg field actions.
         //ed.on('unload', function(e) {
@@ -10889,6 +10961,48 @@
       if (typeof jQuery !== 'undefined') {
         jQuery(document).triggerHandler('quicktags-init', [ed]);
       }
+    },
+    /**
+     * Rebuilds a TinyMCE editor whose iframe has been given a new document.
+     *
+     * Moving an iframe in the DOM reloads it. TinyMCE keeps editing the document it built, which is no longer on
+     * screen, so the Visual tab is blank and can't be clicked. If the move happens while the editor is starting,
+     * it never finishes initializing. The block editor moves each meta box into its pane this way before WP 7.2,
+     * and in browsers without `Element.moveBefore()`, and moves it again when the pane remounts.
+     *
+     * @since 6.8.13
+     *
+     * @param {Object} ed   The TinyMCE editor.
+     * @param {Object} args The args the editor was initialized with.
+     * @return {boolean} True if the editor was rebuilt.
+     */
+    rebuildIfDetached: function (ed, args) {
+      const iframe = ed.iframeElement;
+
+      // Bail early if the editor has since been removed or replaced, or still has its document.
+      if (ed.removed || window.tinymce.get(ed.id) !== ed || !iframe || ed.getDoc() === iframe.contentDocument) {
+        return false;
+      }
+      const id = ed.id;
+      const $textarea = $('#' + id);
+      const value = $textarea.val();
+      const isHidden = ed.isHidden();
+      const wasInitialized = ed.initialized;
+
+      // In the Text tab, destroying the editor overwrites the textarea with stale Visual content,
+      // so restore the textarea's value unless an initialized Visual editor was active.
+      ed.destroy();
+      if (!wasInitialized || isHidden) {
+        $textarea.val(value);
+      }
+
+      // In the Text tab, switching to Visual creates the editor again.
+      if (!isHidden) {
+        this.initializeTinymce(id, $.extend({}, args, {
+          mode: 'visual'
+        }));
+      }
+      return true;
     },
     disable: function (id) {
       this.destroyTinymce(id);
@@ -12263,17 +12377,17 @@
 /******/ 	});
 /************************************************************************/
 /******/ 	// The module cache
-/******/ 	var __webpack_module_cache__ = {};
+/******/ 	const __webpack_module_cache__ = {};
 /******/ 	
 /******/ 	// The require function
 /******/ 	function __webpack_require__(moduleId) {
 /******/ 		// Check if module is in cache
-/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
+/******/ 		const cachedModule = __webpack_module_cache__[moduleId];
 /******/ 		if (cachedModule !== undefined) {
 /******/ 			return cachedModule.exports;
 /******/ 		}
 /******/ 		// Create a new module (and put it into the cache)
-/******/ 		var module = __webpack_module_cache__[moduleId] = {
+/******/ 		const module = __webpack_module_cache__[moduleId] = {
 /******/ 			// no module.id needed
 /******/ 			// no module.loaded needed
 /******/ 			exports: {}
@@ -12282,7 +12396,7 @@
 /******/ 		// Execute the module function
 /******/ 		if (!(moduleId in __webpack_modules__)) {
 /******/ 			delete __webpack_module_cache__[moduleId];
-/******/ 			var e = new Error("Cannot find module '" + moduleId + "'");
+/******/ 			const e = new Error("Cannot find module '" + moduleId + "'");
 /******/ 			e.code = 'MODULE_NOT_FOUND';
 /******/ 			throw e;
 /******/ 		}
@@ -12293,48 +12407,14 @@
 /******/ 	}
 /******/ 	
 /************************************************************************/
-/******/ 	/* webpack/runtime/compat get default export */
-/******/ 	(() => {
-/******/ 		// getDefaultExport function for compatibility with non-harmony modules
-/******/ 		__webpack_require__.n = (module) => {
-/******/ 			var getter = module && module.__esModule ?
-/******/ 				() => (module['default']) :
-/******/ 				() => (module);
-/******/ 			__webpack_require__.d(getter, { a: getter });
-/******/ 			return getter;
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/define property getters */
-/******/ 	(() => {
-/******/ 		// define getter functions for harmony exports
-/******/ 		__webpack_require__.d = (exports, definition) => {
-/******/ 			for(var key in definition) {
-/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
-/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
-/******/ 				}
-/******/ 			}
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
-/******/ 	(() => {
-/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
-/******/ 	})();
-/******/ 	
 /******/ 	/* webpack/runtime/make namespace object */
-/******/ 	(() => {
-/******/ 		// define __esModule on exports
-/******/ 		__webpack_require__.r = (exports) => {
-/******/ 			if(typeof Symbol !== 'undefined' && Symbol.toStringTag) {
-/******/ 				Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
-/******/ 			}
-/******/ 			Object.defineProperty(exports, '__esModule', { value: true });
-/******/ 		};
-/******/ 	})();
+/******/ 	// define __esModule on exports
+/******/ 	__webpack_require__.r = (exports) => {
+/******/ 		Object.defineProperties(exports, { [Symbol.toStringTag]: { value: 'Module' }, __esModule: { value: true } });
+/******/ 	};
 /******/ 	
 /************************************************************************/
-var __webpack_exports__ = {};
+let __webpack_exports__ = {};
 // This entry needs to be wrapped in an IIFE because it needs to be in strict mode.
 (() => {
 "use strict";
@@ -12343,83 +12423,44 @@ var __webpack_exports__ = {};
   \*******************************************************************/
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _acf_field_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./_acf-field.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field.js");
-/* harmony import */ var _acf_field_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_acf_field_js__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _acf_fields_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./_acf-fields.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-fields.js");
-/* harmony import */ var _acf_fields_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_acf_fields_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _acf_field_accordion_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./_acf-field-accordion.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-accordion.js");
-/* harmony import */ var _acf_field_accordion_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_acf_field_accordion_js__WEBPACK_IMPORTED_MODULE_2__);
 /* harmony import */ var _acf_field_button_group_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./_acf-field-button-group.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-button-group.js");
-/* harmony import */ var _acf_field_button_group_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_acf_field_button_group_js__WEBPACK_IMPORTED_MODULE_3__);
 /* harmony import */ var _acf_field_checkbox_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./_acf-field-checkbox.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-checkbox.js");
-/* harmony import */ var _acf_field_checkbox_js__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_acf_field_checkbox_js__WEBPACK_IMPORTED_MODULE_4__);
 /* harmony import */ var _acf_field_color_picker_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./_acf-field-color-picker.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-color-picker.js");
-/* harmony import */ var _acf_field_color_picker_js__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_acf_field_color_picker_js__WEBPACK_IMPORTED_MODULE_5__);
 /* harmony import */ var _acf_field_date_picker_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./_acf-field-date-picker.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-date-picker.js");
-/* harmony import */ var _acf_field_date_picker_js__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(_acf_field_date_picker_js__WEBPACK_IMPORTED_MODULE_6__);
 /* harmony import */ var _acf_field_date_time_picker_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./_acf-field-date-time-picker.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-date-time-picker.js");
-/* harmony import */ var _acf_field_date_time_picker_js__WEBPACK_IMPORTED_MODULE_7___default = /*#__PURE__*/__webpack_require__.n(_acf_field_date_time_picker_js__WEBPACK_IMPORTED_MODULE_7__);
 /* harmony import */ var _acf_field_google_map_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./_acf-field-google-map.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-google-map.js");
-/* harmony import */ var _acf_field_google_map_js__WEBPACK_IMPORTED_MODULE_8___default = /*#__PURE__*/__webpack_require__.n(_acf_field_google_map_js__WEBPACK_IMPORTED_MODULE_8__);
 /* harmony import */ var _acf_field_icon_picker_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./_acf-field-icon-picker.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-icon-picker.js");
-/* harmony import */ var _acf_field_icon_picker_js__WEBPACK_IMPORTED_MODULE_9___default = /*#__PURE__*/__webpack_require__.n(_acf_field_icon_picker_js__WEBPACK_IMPORTED_MODULE_9__);
 /* harmony import */ var _acf_field_image_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./_acf-field-image.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-image.js");
-/* harmony import */ var _acf_field_image_js__WEBPACK_IMPORTED_MODULE_10___default = /*#__PURE__*/__webpack_require__.n(_acf_field_image_js__WEBPACK_IMPORTED_MODULE_10__);
 /* harmony import */ var _acf_field_file_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./_acf-field-file.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-file.js");
-/* harmony import */ var _acf_field_file_js__WEBPACK_IMPORTED_MODULE_11___default = /*#__PURE__*/__webpack_require__.n(_acf_field_file_js__WEBPACK_IMPORTED_MODULE_11__);
 /* harmony import */ var _acf_field_link_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ./_acf-field-link.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-link.js");
-/* harmony import */ var _acf_field_link_js__WEBPACK_IMPORTED_MODULE_12___default = /*#__PURE__*/__webpack_require__.n(_acf_field_link_js__WEBPACK_IMPORTED_MODULE_12__);
 /* harmony import */ var _acf_field_oembed_js__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ./_acf-field-oembed.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-oembed.js");
-/* harmony import */ var _acf_field_oembed_js__WEBPACK_IMPORTED_MODULE_13___default = /*#__PURE__*/__webpack_require__.n(_acf_field_oembed_js__WEBPACK_IMPORTED_MODULE_13__);
 /* harmony import */ var _acf_field_radio_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ./_acf-field-radio.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-radio.js");
-/* harmony import */ var _acf_field_radio_js__WEBPACK_IMPORTED_MODULE_14___default = /*#__PURE__*/__webpack_require__.n(_acf_field_radio_js__WEBPACK_IMPORTED_MODULE_14__);
 /* harmony import */ var _acf_field_range_js__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ./_acf-field-range.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-range.js");
-/* harmony import */ var _acf_field_range_js__WEBPACK_IMPORTED_MODULE_15___default = /*#__PURE__*/__webpack_require__.n(_acf_field_range_js__WEBPACK_IMPORTED_MODULE_15__);
 /* harmony import */ var _acf_field_relationship_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ./_acf-field-relationship.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-relationship.js");
-/* harmony import */ var _acf_field_relationship_js__WEBPACK_IMPORTED_MODULE_16___default = /*#__PURE__*/__webpack_require__.n(_acf_field_relationship_js__WEBPACK_IMPORTED_MODULE_16__);
 /* harmony import */ var _acf_field_select_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./_acf-field-select.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-select.js");
-/* harmony import */ var _acf_field_select_js__WEBPACK_IMPORTED_MODULE_17___default = /*#__PURE__*/__webpack_require__.n(_acf_field_select_js__WEBPACK_IMPORTED_MODULE_17__);
 /* harmony import */ var _acf_field_tab_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./_acf-field-tab.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-tab.js");
-/* harmony import */ var _acf_field_tab_js__WEBPACK_IMPORTED_MODULE_18___default = /*#__PURE__*/__webpack_require__.n(_acf_field_tab_js__WEBPACK_IMPORTED_MODULE_18__);
 /* harmony import */ var _acf_field_post_object_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./_acf-field-post-object.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-post-object.js");
-/* harmony import */ var _acf_field_post_object_js__WEBPACK_IMPORTED_MODULE_19___default = /*#__PURE__*/__webpack_require__.n(_acf_field_post_object_js__WEBPACK_IMPORTED_MODULE_19__);
 /* harmony import */ var _acf_field_page_link_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ./_acf-field-page-link.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-page-link.js");
-/* harmony import */ var _acf_field_page_link_js__WEBPACK_IMPORTED_MODULE_20___default = /*#__PURE__*/__webpack_require__.n(_acf_field_page_link_js__WEBPACK_IMPORTED_MODULE_20__);
 /* harmony import */ var _acf_field_user_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ./_acf-field-user.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-user.js");
-/* harmony import */ var _acf_field_user_js__WEBPACK_IMPORTED_MODULE_21___default = /*#__PURE__*/__webpack_require__.n(_acf_field_user_js__WEBPACK_IMPORTED_MODULE_21__);
 /* harmony import */ var _acf_field_taxonomy_js__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ./_acf-field-taxonomy.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-taxonomy.js");
-/* harmony import */ var _acf_field_taxonomy_js__WEBPACK_IMPORTED_MODULE_22___default = /*#__PURE__*/__webpack_require__.n(_acf_field_taxonomy_js__WEBPACK_IMPORTED_MODULE_22__);
 /* harmony import */ var _acf_field_time_picker_js__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! ./_acf-field-time-picker.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-time-picker.js");
-/* harmony import */ var _acf_field_time_picker_js__WEBPACK_IMPORTED_MODULE_23___default = /*#__PURE__*/__webpack_require__.n(_acf_field_time_picker_js__WEBPACK_IMPORTED_MODULE_23__);
 /* harmony import */ var _acf_field_true_false_js__WEBPACK_IMPORTED_MODULE_24__ = __webpack_require__(/*! ./_acf-field-true-false.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-true-false.js");
-/* harmony import */ var _acf_field_true_false_js__WEBPACK_IMPORTED_MODULE_24___default = /*#__PURE__*/__webpack_require__.n(_acf_field_true_false_js__WEBPACK_IMPORTED_MODULE_24__);
 /* harmony import */ var _acf_field_url_js__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__(/*! ./_acf-field-url.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-url.js");
-/* harmony import */ var _acf_field_url_js__WEBPACK_IMPORTED_MODULE_25___default = /*#__PURE__*/__webpack_require__.n(_acf_field_url_js__WEBPACK_IMPORTED_MODULE_25__);
 /* harmony import */ var _acf_field_wysiwyg_js__WEBPACK_IMPORTED_MODULE_26__ = __webpack_require__(/*! ./_acf-field-wysiwyg.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-field-wysiwyg.js");
-/* harmony import */ var _acf_field_wysiwyg_js__WEBPACK_IMPORTED_MODULE_26___default = /*#__PURE__*/__webpack_require__.n(_acf_field_wysiwyg_js__WEBPACK_IMPORTED_MODULE_26__);
 /* harmony import */ var _acf_condition_js__WEBPACK_IMPORTED_MODULE_27__ = __webpack_require__(/*! ./_acf-condition.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-condition.js");
-/* harmony import */ var _acf_condition_js__WEBPACK_IMPORTED_MODULE_27___default = /*#__PURE__*/__webpack_require__.n(_acf_condition_js__WEBPACK_IMPORTED_MODULE_27__);
 /* harmony import */ var _acf_conditions_js__WEBPACK_IMPORTED_MODULE_28__ = __webpack_require__(/*! ./_acf-conditions.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-conditions.js");
-/* harmony import */ var _acf_conditions_js__WEBPACK_IMPORTED_MODULE_28___default = /*#__PURE__*/__webpack_require__.n(_acf_conditions_js__WEBPACK_IMPORTED_MODULE_28__);
 /* harmony import */ var _acf_condition_types_js__WEBPACK_IMPORTED_MODULE_29__ = __webpack_require__(/*! ./_acf-condition-types.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-condition-types.js");
-/* harmony import */ var _acf_condition_types_js__WEBPACK_IMPORTED_MODULE_29___default = /*#__PURE__*/__webpack_require__.n(_acf_condition_types_js__WEBPACK_IMPORTED_MODULE_29__);
 /* harmony import */ var _acf_unload_js__WEBPACK_IMPORTED_MODULE_30__ = __webpack_require__(/*! ./_acf-unload.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-unload.js");
-/* harmony import */ var _acf_unload_js__WEBPACK_IMPORTED_MODULE_30___default = /*#__PURE__*/__webpack_require__.n(_acf_unload_js__WEBPACK_IMPORTED_MODULE_30__);
 /* harmony import */ var _acf_postbox_js__WEBPACK_IMPORTED_MODULE_31__ = __webpack_require__(/*! ./_acf-postbox.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-postbox.js");
-/* harmony import */ var _acf_postbox_js__WEBPACK_IMPORTED_MODULE_31___default = /*#__PURE__*/__webpack_require__.n(_acf_postbox_js__WEBPACK_IMPORTED_MODULE_31__);
 /* harmony import */ var _acf_media_js__WEBPACK_IMPORTED_MODULE_32__ = __webpack_require__(/*! ./_acf-media.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-media.js");
-/* harmony import */ var _acf_media_js__WEBPACK_IMPORTED_MODULE_32___default = /*#__PURE__*/__webpack_require__.n(_acf_media_js__WEBPACK_IMPORTED_MODULE_32__);
 /* harmony import */ var _acf_screen_js__WEBPACK_IMPORTED_MODULE_33__ = __webpack_require__(/*! ./_acf-screen.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-screen.js");
-/* harmony import */ var _acf_screen_js__WEBPACK_IMPORTED_MODULE_33___default = /*#__PURE__*/__webpack_require__.n(_acf_screen_js__WEBPACK_IMPORTED_MODULE_33__);
 /* harmony import */ var _acf_select2_js__WEBPACK_IMPORTED_MODULE_34__ = __webpack_require__(/*! ./_acf-select2.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-select2.js");
-/* harmony import */ var _acf_select2_js__WEBPACK_IMPORTED_MODULE_34___default = /*#__PURE__*/__webpack_require__.n(_acf_select2_js__WEBPACK_IMPORTED_MODULE_34__);
 /* harmony import */ var _acf_tinymce_js__WEBPACK_IMPORTED_MODULE_35__ = __webpack_require__(/*! ./_acf-tinymce.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-tinymce.js");
-/* harmony import */ var _acf_tinymce_js__WEBPACK_IMPORTED_MODULE_35___default = /*#__PURE__*/__webpack_require__.n(_acf_tinymce_js__WEBPACK_IMPORTED_MODULE_35__);
 /* harmony import */ var _acf_validation_js__WEBPACK_IMPORTED_MODULE_36__ = __webpack_require__(/*! ./_acf-validation.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-validation.js");
-/* harmony import */ var _acf_validation_js__WEBPACK_IMPORTED_MODULE_36___default = /*#__PURE__*/__webpack_require__.n(_acf_validation_js__WEBPACK_IMPORTED_MODULE_36__);
 /* harmony import */ var _acf_helpers_js__WEBPACK_IMPORTED_MODULE_37__ = __webpack_require__(/*! ./_acf-helpers.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-helpers.js");
-/* harmony import */ var _acf_helpers_js__WEBPACK_IMPORTED_MODULE_37___default = /*#__PURE__*/__webpack_require__.n(_acf_helpers_js__WEBPACK_IMPORTED_MODULE_37__);
 /* harmony import */ var _acf_compatibility_js__WEBPACK_IMPORTED_MODULE_38__ = __webpack_require__(/*! ./_acf-compatibility.js */ "./src/advanced-custom-fields-pro/assets/src/js/_acf-compatibility.js");
-/* harmony import */ var _acf_compatibility_js__WEBPACK_IMPORTED_MODULE_38___default = /*#__PURE__*/__webpack_require__.n(_acf_compatibility_js__WEBPACK_IMPORTED_MODULE_38__);
 
 
 

@@ -42,9 +42,8 @@
 				var $table = this.$el.closest( 'table' );
 				var $newLabel = $( '<div class="acf-accordion-title"/>' );
 				var $newInput = $( '<div class="acf-accordion-content"/>' );
-				var $newTable = $(
-					'<table class="' + $table.attr( 'class' ) + '"/>'
-				);
+				// Copy the class with attr() rather than an HTML string: it comes from the DOM.
+				const $newTable = $( '<table></table>' ).attr( 'class', $table.attr( 'class' ) );
 				var $newWrap = $( '<tbody/>' );
 
 				// dom

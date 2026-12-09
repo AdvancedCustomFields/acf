@@ -1,11 +1,3 @@
-/*
- * Text input — Base Design System node 3183:170719.
- *
- * The shell (field, container, input container, sizes, states) is shared with
- * every other input — see ../field/field.module.css for the structure and why
- * it is factored out. Only the prefix/suffix affixes are specific to this one.
- */
-
 .field {
 	composes: field from "../field/field.module.css";
 }
@@ -42,12 +34,6 @@
 	composes: icon from "../field/field.module.css";
 }
 
-/*
- * Prefix and suffix sit outside the padded input area, flush to the shell.
- * Figma strokes them `border-subtle` in every State, whatever the shell's own
- * stroke. Their text is `_Prefix/Suffix base` (`919:2186`): Label/md Regular in
- * `text-secondary` at every Size, not the shell's size-stepped value type.
- */
 .affix {
 	display: flex;
 	flex: none;

@@ -260,23 +260,47 @@
 		},
 
 		renderIconHTML( tab, icon ) {
-			const id = acf.strEscape( `${ this.get( 'name' ) }-${ icon.key }` );
-			const key = acf.strEscape( icon.key );
-			const label = acf.strEscape( icon.label );
-			const url = acf.strEscape( icon.url );
-
-			let classes = `dashicons ${key}`;
-			let style = '';
+			// Build with attr() and text() rather than an HTML string: the tab and icon data come from the DOM. The
+			// attributes, their order and the whitespace between children match the previous template, and it
+			// still returns an HTML string, as callers and subclasses expect.
+			const id = `${ this.get( 'name' ) }-${ icon.key }`;
+			const $icon = $( '<div></div>' )
+				.attr( 'class', `${ 'dashicons' !== tab ? tab : 'dashicons' } ${ icon.key } acf-icon-picker-list-icon` )
+				.attr( 'role', 'radio' )
+				.attr( 'data-icon', icon.key )
+				.attr( 'style', '' )
+				.attr( 'title', icon.label );
 
 			if ( 'dashicons' !== tab ) {
-				classes = `${tab} ${key}`;
-				style = `background: center / contain url( ${url} ) no-repeat;`;
+				// Quote and escape the URL so it can't end the url() or add other CSS.
+				const url = String( icon.url || '' ).replace(
+					/["\\\n\r\f]/g,
+					( c ) => `\\${ c.charCodeAt( 0 ).toString( 16 ) } `
+				);
+				// Longhands of the previous `background: center / contain url() no-repeat` shorthand.
+				$icon.css( {
+					'background-color': 'transparent',
+					'background-image': `url("${ url }")`,
+					'background-position': 'center',
+					'background-size': 'contain',
+					'background-repeat': 'no-repeat',
+				} );
 			}
 
-			return `<div class="${classes} acf-icon-picker-list-icon" role="radio" data-icon="${key}" style="${style}" title="${label}">
-				<label for="${id}">${label}</label>
-				<input id="${id}" type="radio" class="acf-icon-picker-list-icon-radio" name="acf-icon-picker-list-icon-radio" value="${key}">
-			</div>`;
+			$icon.append(
+				document.createTextNode( '\n\t\t\t\t' ),
+				$( '<label></label>' ).attr( 'for', id ).text( icon.label ),
+				document.createTextNode( '\n\t\t\t\t' ),
+				$( '<input>' )
+					.attr( 'id', id )
+					.attr( 'type', 'radio' )
+					.attr( 'class', 'acf-icon-picker-list-icon-radio' )
+					.attr( 'name', 'acf-icon-picker-list-icon-radio' )
+					.attr( 'value', icon.key ),
+				document.createTextNode( '\n\t\t\t' )
+			);
+
+			return $icon[ 0 ].outerHTML;
 		},
 
 		renderIconList( $iconList ) {
@@ -311,7 +335,10 @@
 					}
 				);
 			} else {
-				const $iconList = this.$( `.acf-icon-list[data-parent-tab="${ tab }"]` );
+				// Match with filter() rather than an attribute selector: the tab comes from the DOM.
+				const $iconList = this.$( '.acf-icon-list' ).filter( function () {
+					return $( this ).attr( 'data-parent-tab' ) === String( tab );
+				} );
 
 				if ( $iconList.length !== 0 ) {
 					const iconsData = $iconList.data('icons');

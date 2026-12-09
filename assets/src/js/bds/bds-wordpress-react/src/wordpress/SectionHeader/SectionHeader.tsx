@@ -11,35 +11,15 @@ export interface SectionHeaderProps extends Omit<
 	HTMLAttributes< HTMLDivElement >,
 	'title'
 > {
-	/** The section title. Maps to the Figma `Title` text property. Omit to hide. */
 	title?: ReactNode;
-	/** Supporting copy below the title. Maps to Figma's `Secondary text` slot. */
 	secondaryText?: ReactNode;
-	/** Leading icon. Omit to hide the Figma `Icon leading` slot. */
 	iconLeading?: ReactNode;
-	/** Info tip content. Omit to hide the Figma `Info tip` slot. */
 	infoTip?: ReactNode;
-	/** Trailing action, typically a Link. Omit to hide the Figma `Action item`. */
 	action?: ReactNode;
-	/**
-	 * When true, renders the collapse toggle and expects to sit inside a
-	 * {@link Collapsible.Root}. Maps to the Figma `Collapsible` boolean.
-	 */
 	collapsible?: boolean;
-	/**
-	 * Accessible name for the collapse toggle. Defaults to `title` when it is
-	 * a string, so each toggle in a stack is told apart ("Availability,
-	 * expanded"); otherwise "Toggle section". Pass it when `title` is not
-	 * plain text.
-	 */
 	toggleLabel?: string;
 }
 
-/**
- * A collapsible header's title, as a `<label>` for the collapse toggle: a
- * click on it activates the toggle natively, with no second control. The
- * toggle's own `aria-label` still names it.
- */
 function CollapsibleTitle( { children }: { children: ReactNode } ) {
 	const api = useCollapsibleContext();
 	return (
@@ -52,16 +32,6 @@ function CollapsibleTitle( { children }: { children: ReactNode } ) {
 	);
 }
 
-/**
- * Titles a block of content and holds the controls that act on it. Supports a
- * leading icon, an info tip, a single action link and a collapse toggle, and is
- * composed by Section.
- *
- * Figma: WordPress Component Library — `Section header` (`95:222`).
- *
- * @example
- * <SectionHeader title="General" iconLeading={ <Puzzle /> } />
- */
 export function SectionHeader( {
 	title,
 	secondaryText,
@@ -134,12 +104,6 @@ export function SectionHeader( {
 				) : null }
 			</div>
 			{ collapsible ? (
-				/*
-				 * The trigger is the whole 48px toggle square. The title is a
-				 * `<label>` for it, so clicking the title toggles too while it
-				 * stays one button and one tab stop. No hover background; the
-				 * chevron steps to its hover colour instead.
-				 */
 				<Collapsible.Trigger asChild>
 					<button
 						type="button"

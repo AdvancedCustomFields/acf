@@ -1,13 +1,4 @@
-/* Ark UI sets these on each toast element as it animates. */
-/* bds-check-tokens-allow: --x --y --scale --opacity --z-index */
-
 .toaster {
-	/*
-	 * Overlay scale: toasts — the ceiling, so a toast is visible over a modal,
-	 * a lightbox and any floating surface. `.toast`'s `--z-index` is Ark's
-	 * within-region ordering and is unrelated. See
-	 * docs/engineering-components.md#overlay-stacking-order.
-	 */
 	z-index: 400000;
 }
 

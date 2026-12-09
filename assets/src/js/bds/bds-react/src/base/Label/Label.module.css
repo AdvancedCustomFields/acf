@@ -1,11 +1,3 @@
-/*
- * Label — Base Design System node 1749:3222.
- *
- * Figma nests a single-child "Field Info" frame between the root and the label
- * group. It carries no visual effect with one child, so it is not reproduced —
- * spacing comes from the two flex containers that remain.
- */
-
 .label {
 	display: inline-flex;
 	align-items: center;
@@ -47,8 +39,6 @@
 	height: 100%;
 }
 
-/* An interactive trigger (an IconButton inside a Tooltip) keeps its own size
-   and hit area rather than being squeezed into the 16px icon box. */
 .icon:has(> :not(svg)) {
 	width: auto;
 	height: auto;

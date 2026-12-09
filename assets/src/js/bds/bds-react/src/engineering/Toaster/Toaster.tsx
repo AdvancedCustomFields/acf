@@ -10,7 +10,6 @@ import {
 import { Toast, type ToastType } from '../../base/Toast';
 import styles from './Toaster.module.css';
 
-/** Toast tones accepted by {@link createBdsToaster}. */
 export const TOASTER_TYPES = [
 	'neutral',
 	'info',
@@ -33,7 +32,6 @@ export type BdsToaster = CreateToasterReturn & {
 	create: ( options: BdsToastOptions ) => string;
 };
 
-/** Ark UI / zag-js only understands these queue priority types. */
 type ZagToastType = 'info' | 'success' | 'warning' | 'error';
 
 const TO_ZAG_TYPE: Record< ToasterType, ZagToastType > = {
@@ -89,13 +87,6 @@ function toastTitle( title: ToastOptions[ 'title' ] ): string {
 	return typeof title === 'string' ? title : '';
 }
 
-/**
- * Renders the toast queue for an {@link createBdsToaster} instance. Mount once
- * near the app root.
- *
- * Engineering-only wrapper — Figma models the `Toast` card (`base/Toast`), not
- * placement or queueing. See `docs/engineering-components.md`.
- */
 export function Toaster( { toaster }: ToasterProps ) {
 	return (
 		<ArkToaster toaster={ toaster } className={ styles.toaster }>
@@ -123,10 +114,6 @@ export function Toaster( { toaster }: ToasterProps ) {
 
 export type CreateBdsToasterOptions = CreateToasterProps;
 
-/**
- * Creates a toaster instance with IWDS defaults (`bottom-end`, 5s duration).
- * Negative toasts stay until manually dismissed unless a duration is supplied.
- */
 export function createBdsToaster(
 	options: CreateBdsToasterOptions = {}
 ): BdsToaster {

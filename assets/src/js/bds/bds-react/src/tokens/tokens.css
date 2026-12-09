@@ -1,17 +1,6 @@
-/*
- * GENERATED FILE — DO NOT EDIT.
- *
- * Produced by scripts/sync-tokens.mjs from the Figma variable snapshot in
- * scripts/data/. Source: ⚛️ Base Design System (t0Yh04DDpQDtwz4BeZYdxt).
- *
- * To change a value, change it in Figma, refresh the snapshot, and re-run
- * `npm run sync:tokens`.
- */
-
 @import './primitives.css';
 
 :root {
-	/* Semantic / Scale — spacing, sizing, radius, border width. Single mode. */
 	--space-none: var(--space-0);
 	--space-4xs: var(--space-12);
 	--space-3xs: var(--space-25);
@@ -63,7 +52,6 @@
 	--stroke-xl: var(--border-width-75);
 	--stroke-2xl: var(--border-width-100);
 
-	/* Semantic / Typography — the display, heading, body, label and mono ramps. */
 	--display-sm-font-family: var(--font-family-sans-serif);
 	--display-sm-font-size: var(--font-size-800);
 	--display-sm-line-height: var(--line-height-550);
@@ -159,15 +147,6 @@
 	--font-weight-bold: 700;
 }
 
-/*
- * Semantic / Theme — Light mode (the default).
- *
- * Emitted for the attribute as well as `:root`, so `data-bds-theme="light"`
- * pins light on ANY element, not just the document root. Without the attribute
- * selector, a light-pinned subtree inside a dark document inherits dark, since
- * there is no light declaration for it to pick up — which is exactly what broke
- * Storybook's theme toggle on a machine set to dark.
- */
 :root,
 [data-bds-theme='light'] {
 	--bg-body: var(--color-gray-2);
@@ -206,8 +185,9 @@
 	--bg-neutral-subtle_hover: var(--color-gray-5);
 	--bg-inverse: var(--color-gray-15);
 	--bg-inverse_hover: var(--color-gray-13);
-	--bg-overlay: var(--color-black-alpha-700);
-	--bg-overlay-inverse: var(--color-white-alpha-700);
+	--bg-overlay: var(--color-black-alpha-500);
+	--bg-overlay-inverse: var(--color-white-alpha-600);
+	--bg-overlay-subtle: var(--color-black-alpha-300);
 	--bg-control-active: var(--color-blue-7);
 	--bg-control-active_hover: var(--color-blue-8);
 	--bg-control-inactive: var(--color-gray-7);
@@ -221,8 +201,8 @@
 	--text-tertiary_hover: var(--color-gray-11);
 	--text-accent: var(--color-blue-8);
 	--text-accent_hover: var(--color-blue-9);
-	--text-action: var(--color-blue-8);
-	--text-action_hover: var(--color-blue-9);
+	--text-action: var(--color-blue-7);
+	--text-action_hover: var(--color-blue-8);
 	--text-action_active: var(--color-blue-10);
 	--text-positive: var(--color-green-9);
 	--text-positive_hover: var(--color-green-10);
@@ -299,7 +279,6 @@
 	--shadow-stroke: var(--color-black-alpha-080);
 }
 
-/* Semantic / Theme — Dark mode, opt-in via the data attribute. */
 [data-bds-theme='dark'] {
 	--bg-body: var(--color-black);
 	--bg-blend: var(--color-white-alpha-030);
@@ -337,8 +316,9 @@
 	--bg-neutral-subtle_hover: var(--color-gray-15);
 	--bg-inverse: var(--color-gray-3);
 	--bg-inverse_hover: var(--color-gray-2);
-	--bg-overlay: var(--color-black-alpha-700);
-	--bg-overlay-inverse: var(--color-white-alpha-700);
+	--bg-overlay: var(--color-black-alpha-500);
+	--bg-overlay-inverse: var(--color-white-alpha-600);
+	--bg-overlay-subtle: var(--color-white-alpha-300);
 	--bg-control-active: var(--color-blue-7);
 	--bg-control-active_hover: var(--color-blue-8);
 	--bg-control-inactive: var(--color-gray-10);
@@ -401,7 +381,7 @@
 	--fg-disabled: var(--color-gray-11);
 	--border-primary: var(--color-gray-12);
 	--border-subtle: var(--color-gray-13);
-	--border-faint: var(--color-gray-14);
+	--border-faint: var(--color-gray-13);
 	--border-strong: var(--color-gray-9);
 	--border-accent: var(--color-blue-6);
 	--border-accent-subtle: var(--color-blue-8);
@@ -430,15 +410,6 @@
 	--shadow-stroke: var(--color-white-alpha-150);
 }
 
-/*
- * Dark mode by system preference, unless a light theme is pinned explicitly.
- * WordPress admin does not set a colour scheme, so this only takes effect where
- * a host page opts in.
- *
- * Scoped to `:root` only. A nested `[data-bds-theme]` subtree is handled by
- * the two blocks above, which are more specific and win regardless of the
- * system setting.
- */
 @media (prefers-color-scheme: dark) {
 		:root:not([data-bds-theme='light']) {
 		--bg-body: var(--color-black);
@@ -477,8 +448,9 @@
 		--bg-neutral-subtle_hover: var(--color-gray-15);
 		--bg-inverse: var(--color-gray-3);
 		--bg-inverse_hover: var(--color-gray-2);
-		--bg-overlay: var(--color-black-alpha-700);
-		--bg-overlay-inverse: var(--color-white-alpha-700);
+		--bg-overlay: var(--color-black-alpha-500);
+		--bg-overlay-inverse: var(--color-white-alpha-600);
+		--bg-overlay-subtle: var(--color-white-alpha-300);
 		--bg-control-active: var(--color-blue-7);
 		--bg-control-active_hover: var(--color-blue-8);
 		--bg-control-inactive: var(--color-gray-10);
@@ -541,7 +513,7 @@
 		--fg-disabled: var(--color-gray-11);
 		--border-primary: var(--color-gray-12);
 		--border-subtle: var(--color-gray-13);
-		--border-faint: var(--color-gray-14);
+		--border-faint: var(--color-gray-13);
 		--border-strong: var(--color-gray-9);
 		--border-accent: var(--color-blue-6);
 		--border-accent-subtle: var(--color-blue-8);

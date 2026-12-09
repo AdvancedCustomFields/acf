@@ -1,7 +1,3 @@
-/*
- * Section header — WordPress Component Library node 95:222.
- */
-
 .header {
 	display: flex;
 	align-items: flex-end;
@@ -86,19 +82,10 @@
 	flex: none;
 }
 
-/*
- * Collapsible: the title and the toggle square are the hit area (Dale,
- * 2026-10-15), not the whole bar. The title is a `<label>` for the toggle.
- */
 .titleLabel {
 	cursor: pointer;
 }
 
-/* Square in Figma, where the header's bottom stroke sits inside its 48px.
-   Here the header's border adds to its height, so the toggle stretches to the
-   space above it rather than fixing its own height — a fixed 48px made a
-   collapsible header 1px taller than a static one. The whole square is the
-   button, not just the icon. */
 .toggle {
 	display: flex;
 	flex: none;
@@ -122,8 +109,6 @@
 	outline: none;
 }
 
-/* No hover fill; hovering the title or the square steps the chevron to its
-   hover colour. */
 .toggle:hover,
 .collapsible:has(.titleLabel:hover) .toggle {
 	color: var(--fg-secondary_hover);
@@ -141,8 +126,6 @@
 	transition: transform 120ms ease;
 }
 
-/* Figma `_Section collapse toggle` (95:206): Expanded shows chevron-up,
-   Collapsed shows chevron-down — so the up chevron turns over when closed. */
 .toggle[data-state="closed"] .toggleIcon > svg {
 	transform: rotate(180deg);
 }

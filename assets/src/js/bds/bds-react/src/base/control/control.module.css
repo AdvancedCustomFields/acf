@@ -1,17 +1,3 @@
-/*
- * Shared layout for the selection controls.
- *
- * Checkbox, Checklist item, Radio button and Switch all pair a small control
- * with an optional label, hint and group — identical layout and typography in
- * Figma, differing only in the glyph itself.
- *
- * This holds the parts that are the same. Each component keeps its own glyph
- * styling and its own `:has( .control:disabled )` overrides, because those have
- * to reference that component's own class.
- *
- * Not a component — this directory has no index.ts and is not exported.
- */
-
 .wrapper {
 	display: flex;
 	align-items: flex-start;
@@ -43,15 +29,6 @@
 	color: var(--text-tertiary);
 }
 
-/*
- * Groups — Checkbox group (2162:1027), Radio group (2162:1263) and Checklist
- * group (2162:1572) share one construction: a Top Section (Label, then Hint
- * text md, space-2xs apart) space-lg above a Checkbox Section whose rows are
- * space-md apart.
- *
- * The <legend> must stay the fieldset's first child to name the group, and a
- * rendered legend is not a flex item, so its spacing is a margin.
- */
 .group {
 	display: flex;
 	flex-direction: column;

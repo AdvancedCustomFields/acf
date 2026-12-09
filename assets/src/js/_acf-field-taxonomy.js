@@ -75,8 +75,9 @@
 			// step 1.
 			var step1 = function () {
 				// popup
+				// The popup renders its title as HTML, and this one comes from the DOM, so escape it.
 				popup = acf.newPopup( {
-					title: $el.attr( 'title' ),
+					title: acf.strEscape( $el.attr( 'title' ) || '' ),
 					loading: true,
 					width: '300px',
 				} );
@@ -260,12 +261,13 @@
 				[
 					'<li data-id="' + term.term_id + '">',
 					'<label>',
+					// The input type and name come from the DOM, so escape them.
 					'<input type="' +
-						this.get( 'ftype' ) +
+						acf.strEscape( this.get( 'ftype' ) ) +
 						'" value="' +
 						term.term_id +
 						'" name="' +
-						name +
+						acf.strEscape( name ) +
 						'" /> ',
 					'<span>' + term.term_name + '</span>',
 					'</label>',

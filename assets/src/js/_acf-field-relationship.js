@@ -90,7 +90,7 @@
 			return [
 				'<li>',
 				'<input type="hidden" name="' +
-					this.getInputName() +
+					acf.strEscape( this.getInputName() ) +
 					'[]" value="' +
 					id +
 					'" />',

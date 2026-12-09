@@ -1,21 +1,3 @@
-/*
- * Switch — Base Design System node 857:10680.
- *
- * A native <input type="checkbox" role="switch"> with `appearance: none`. The
- * track is the input itself; the thumb is its ::before, translated on :checked.
- *
- * Track sizes from Figma: Sm 28×16, Md 36×20, Lg 42×24, thumb 12/16/20. The
- * heights and thumbs are all on the size scale; the widths are not, so they are
- * derived — track width = 2 × thumb + 2 × inset — which reproduces Figma
- * exactly at Sm and Md. See docs/figma-divergences.md for Lg.
- *
- * Every rule below is qualified with `input` so it reaches (0,1,1): WordPress
- * admin's `forms.css` styles `input[type="checkbox"]` at that specificity, and a
- * bare class would lose to it and render a stock wp-admin checkbox. Where
- * wp-admin styles a state (`:checked::before` carries the Dashicon tick), the
- * matching rule here restates the geometry it would otherwise inherit.
- */
-
 input.switch {
 	appearance: none;
 	position: relative;
@@ -49,11 +31,6 @@ input.switch:checked {
 	background-color: var(--bg-control-active);
 }
 
-/*
- * `content`, `width`, `height` and `margin` are restated from the rule above
- * because wp-admin's `input[type="checkbox"]:checked::before` outranks it and
- * would swap the thumb for a 21px Dashicon tick.
- */
 input.switch:checked::before {
 	content: "";
 	width: var(--switch-thumb);
@@ -79,23 +56,14 @@ input[type="checkbox"].switch:focus-visible {
 	box-shadow: var(--focus-ring-accent);
 }
 
-/*
- * wp-admin's `input[type="checkbox"]:focus` (forms.css and the colour scheme)
- * rings on mouse focus too. The `[type]` qualifier outranks it, so the ring
- * stays keyboard-only.
- */
 input[type="checkbox"].switch:focus:not(:focus-visible) {
 	box-shadow: none;
 }
 
 input.switch:disabled {
-	opacity: 0.3; /* Figma State=Disabled — interim; design revisiting with new tokens */
+	opacity: 0.3;
 	cursor: not-allowed;
 }
-
-/* --------------------------------------------------------------------------
- * Sizes
- * ------------------------------------------------------------------------ */
 
 input.switch.sm {
 	--switch-thumb: var(--size-2xs);
@@ -130,10 +98,6 @@ input.switch.lg {
 	height: var(--switch-height);
 }
 
-/* --------------------------------------------------------------------------
- * Label and group layout — shared with the other selection controls.
- * ------------------------------------------------------------------------ */
-
 .wrapper {
 	composes: wrapper from "../control/control.module.css";
 }
@@ -158,10 +122,6 @@ input.switch.lg {
 	composes: groupLabel from "../control/control.module.css";
 }
 
-/*
- * Centre the track on the first line of the label. The track height differs
- * per size, so this reads it from the size class rather than assuming one.
- */
 .wrapper input.switch {
 	margin-top: calc((var(--label-md-line-height) - var(--switch-height)) / 2);
 }

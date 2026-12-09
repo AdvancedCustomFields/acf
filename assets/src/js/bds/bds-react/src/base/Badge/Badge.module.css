@@ -1,15 +1,3 @@
-/*
- * Badge — Base Design System node 525:4768.
- *
- * 48 Figma variants: 2 sizes × 6 colours × 2 radii × stroke on/off. The stroke
- * is drawn inside the box — Stroke=True and Stroke=False variants measure the
- * same — so the border is always present and only its colour changes.
- *
- * Icon leading/trailing use the same semantic foreground tokens per badge
- * colour (confirmed by design). Slots default off — see figma-source.md
- * (Boolean-gated slots) for why a naive paint-walk cannot read them.
- */
-
 .badge {
 	display: inline-flex;
 	align-items: center;
@@ -53,11 +41,6 @@
 	flex: none;
 }
 
-/*
- * Figma wraps the leading Status indicator in a fixed 12px (`size-2xs`) box at
- * both sizes, so the 8px dot keeps its optical alignment with the label and the
- * badge does not resize when the dot's outside ring is drawn.
- */
 .statusLeading {
 	display: inline-flex;
 	flex: none;
@@ -67,19 +50,13 @@
 	height: var(--size-2xs);
 }
 
-/* --------------------------------------------------------------------------
- * Sizes
- * ------------------------------------------------------------------------ */
-
 .sizeMd {
-	/* Figma Md frame is 24px (`size-lg`) with 4px vertical inset. */
 	padding-block: var(--space-2xs);
 	font-size: var(--label-md-font-size);
 	line-height: var(--label-md-line-height);
 	letter-spacing: var(--label-md-letter-spacing);
 }
 
-/* Figma pads the label wrapper, not the badge, at Md only. */
 .sizeMd .label {
 	padding-inline: var(--space-3xs);
 }
@@ -92,7 +69,6 @@
 }
 
 .sizeSm {
-	/* Figma Sm frame is 20px (`size-md`); label is vertically centred inside. */
 	min-height: var(--size-md);
 	padding-block: var(--space-none);
 	font-size: var(--label-sm-font-size);
@@ -106,10 +82,6 @@
 	width: var(--size-2xs);
 	height: var(--size-2xs);
 }
-
-/* --------------------------------------------------------------------------
- * Colours — surface, border, label and icon set together.
- * ------------------------------------------------------------------------ */
 
 .colorGray {
 	--badge-border: var(--border-subtle);
@@ -151,10 +123,6 @@
 	background-color: var(--bg-negative-subtle);
 }
 
-/*
- * Transparent has no fill. Figma keeps border-primary whether Stroke is on or
- * off — the stroke axis is intentionally ignored for this colour.
- */
 .colorTransparent {
 	--badge-border: var(--border-primary);
 	--badge-text: var(--text-secondary);

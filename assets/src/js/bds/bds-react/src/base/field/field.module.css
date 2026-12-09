@@ -1,18 +1,3 @@
-/*
- * The shared field shell.
- *
- * Every Base Design System input is the same construction — Label, a bordered
- * Container, and Hint text — differing only in what sits inside the Container.
- * Verified identical across Text input (3183:170719), Textarea (3183:172170),
- * Number input (3196:177919) and Password input (3196:179314): same radius,
- * fill, border, shadow, padding and state colours.
- *
- * Consumed with CSS Modules `composes:`, so each component keeps its own class
- * names while the shell is defined once.
- *
- * Not a component — this directory has no index.ts and is not exported.
- */
-
 .field {
 	display: flex;
 	flex-direction: column;
@@ -33,7 +18,6 @@
 		box-shadow 120ms ease;
 }
 
-/* The ring lives on the shell; the real focus is on the inner control. */
 .container:focus-within {
 	box-shadow: var(--focus-ring-accent);
 }
@@ -56,20 +40,9 @@
 	background: transparent;
 	color: var(--text-primary);
 	font: inherit;
-	outline: none; /* the shell owns the focus ring */
+	outline: none;
 }
 
-/*
- * wp-admin's forms.css styles the native control itself: `input[type="text"]`
- * (and password, number, email, url, search, tel, date, time…) and
- * `textarea` get a border, radius, padding, a 40px min-height, a white fill and
- * a colour at (0,1,1); `input[readonly]` and `input:disabled` repaint the fill
- * (0,1,1); and `…:focus` adds a border colour, box-shadow and outline at
- * (0,2,1). All of that beats `.control` (0,1,0), so inside wp-admin the control
- * drew a second box inside the shell. Restate the reset scoped to the shell —
- * (0,2,0), and (0,3,0) for focus — so none of it lands. Colour is left to the
- * state rules below, which come later at the same specificity and win.
- */
 .container .control {
 	min-height: 0;
 	border: 0;
@@ -88,7 +61,7 @@
 
 .control::placeholder {
 	color: var(--text-placeholder);
-	opacity: 1; /* Firefox dims placeholders by default */
+	opacity: 1;
 }
 
 .icon {
@@ -105,17 +78,6 @@
 	width: 100%;
 	height: 100%;
 }
-
-/* --------------------------------------------------------------------------
- * Sizes
- *
- * Figma sets an explicit shell height; min-height reproduces it while still
- * allowing growth if the consumer's text scales.
- *
- * Typography sits on the shell rather than the input area, so prefix and suffix
- * — which are siblings of the input area, not children — inherit the same type
- * instead of falling back to the document default.
- * ------------------------------------------------------------------------ */
 
 .sm .container {
 	min-height: var(--size-xl);
@@ -144,10 +106,6 @@
 	font-weight: var(--font-weight-regular);
 }
 
-/* --------------------------------------------------------------------------
- * States
- * ------------------------------------------------------------------------ */
-
 .invalid .container {
 	border-color: var(--border-negative);
 }
@@ -156,26 +114,12 @@
 	box-shadow: var(--focus-ring-negative);
 }
 
-/*
- * Read Only and Disabled share a surface but differ in stroke and text colour:
- * read-only content is still meant to be readable, disabled content is not.
- * Text input's `State=Read Only` binds `border-subtle`; `State=Disabled` binds
- * `border-disabled`.
- *
- * Order matters: a disabled input also matches `:read-only`, so the disabled
- * rule comes second and wins at equal specificity.
- */
 .container:has(.control:read-only) {
 	border-color: var(--border-subtle);
 	background-color: var(--bg-disabled);
 	box-shadow: none;
 }
 
-/*
- * A read-only control still takes focus, so it still shows the ring. The rule
- * above drops the resting shadow at a higher specificity than
- * `.container:focus-within`, which would otherwise remove it.
- */
 .container:has(.control:read-only):focus-within {
 	box-shadow: var(--focus-ring-accent);
 }

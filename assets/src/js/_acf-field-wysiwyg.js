@@ -62,6 +62,13 @@
 			var oldId = $textarea.attr( 'id' );
 			var newId = acf.uniqueId( 'acf-editor-' );
 
+			// The destructive rename below find-and-replaces oldId in the wrapper's HTML and re-parses it, so oldId
+			// must not be able to change the markup. ACF's own IDs are word characters and hyphens; anything else
+			// isn't ACF markup.
+			if ( ! /^[\w-]+$/.test( oldId || '' ) ) {
+				return;
+			}
+
 			// Backup textarea data.
 			var inputData = $textarea.data();
 			var inputVal = $textarea.val();
@@ -81,35 +88,8 @@
 			// fixes bug where conditional logic "disabled" is lost during "screen_check"
 			this.$input().data( inputData ).val( inputVal );
 
-			// initialize
+			// initialize (the editor rebuilds itself if the block editor moves its meta box, see acf.tinymce.rebuildIfDetached)
 			acf.tinymce.initialize( newId, args );
-
-			/**
-			 * If in the Gutenberg/block editor, handle toggling distraction free mode,
-			 * which requires TinyMCE to be destroyed and re-initialized.
-			 */
-			if ( ! acf.isGutenbergPostEditor() ) {
-				return;
-			}
-
-			let hasInitialized = true;
-
-			wp.data.subscribe(() => {
-				const isDistractionFree = wp.data.select('core/edit-post').isFeatureActive('distractionFree');
-
-				if ( isDistractionFree ) {
-					hasInitialized = false;
-					return;
-				}
-
-				if ( ! hasInitialized ) {
-					hasInitialized = true;
-					setTimeout( () => {
-						tinymce.get(newId).destroy();
-						acf.tinymce.initialize( newId, args );
-					}, 10 );
-				}
-			});
 		},
 
 		onMousedown: function ( e ) {

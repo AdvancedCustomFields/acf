@@ -34,17 +34,56 @@
 				val = val ? [ val ] : [];
 			}
 
-			// Uncheck all checkboxes first.
-			this.$inputs().each( function () {
-				const $input = $( this );
-				const checked = val.includes( $input.val() );
-				$input.prop( 'checked', checked );
-				if ( checked ) {
-					$input.parent( 'label' ).addClass( 'selected' );
-				} else {
-					$input.parent( 'label' ).removeClass( 'selected' );
-				}
-			} );
+			// Input values are strings, so compare as strings: a stored 1 should check the "1" choice.
+			val = val.map( String );
+
+			// Regular choices. Custom rows are handled below: their checkbox's value is "on", not the
+			// custom value, so matching it against val would get them wrong.
+			const matched = [];
+			this.$inputs()
+				.not( '.acf-checkbox-custom' )
+				.each( function () {
+					const $input = $( this );
+					const checked = val.includes( $input.val() );
+					$input.prop( 'checked', checked );
+					if ( checked ) {
+						matched.push( $input.val() );
+						$input.parent( 'label' ).addClass( 'selected' );
+					} else {
+						$input.parent( 'label' ).removeClass( 'selected' );
+					}
+				} );
+
+			// Custom values. Like the PHP render, each value that matches no choice gets a checked custom
+			// row: reuse a row that already holds it, and add a row for each new one. Rows whose value
+			// is gone are switched off. Empty rows are left alone: the user may be about to type in one.
+			const $addRow = this.$( '.acf-add-checkbox' ).parent( 'li' );
+			if ( $addRow.length ) {
+				const remaining = val.filter( ( value ) => ! matched.includes( value ) );
+
+				this.$( '.acf-checkbox-custom' ).each( ( index, checkbox ) => {
+					const $checkbox = $( checkbox );
+					const text = $checkbox.next( 'input[type="text"]' ).val();
+					const position = remaining.indexOf( text );
+
+					if ( position !== -1 ) {
+						remaining.splice( position, 1 );
+						this.setCustomRowChecked( $checkbox, true );
+					} else if ( text !== '' ) {
+						this.setCustomRowChecked( $checkbox, false );
+					}
+				} );
+
+				// New rows take the field's disabled locks (e.g. from conditional logic), like its other
+				// inputs, so they stay disabled until every rule hiding the field is lifted.
+				const locks = acf.getLocks( this.$input(), 'disabled' );
+
+				remaining.forEach( ( value ) => {
+					const $row = this.$customRow( value );
+					locks.forEach( ( key ) => acf.disable( $row.find( 'input[type="text"]' ), key ) );
+					$addRow.before( $row );
+				} );
+			}
 
 			// Update toggle state.
 			const $toggle = this.$toggle();
@@ -56,7 +95,11 @@
 
 		getValue: function () {
 			var val = [];
-			this.$( ':checked' ).each( function () {
+			// The "Toggle All" and custom row checkboxes have no value of their own (they'd read "on").
+			// A checked custom row holds its value in the text input beside its checkbox.
+			this.$(
+				':checked:not(.acf-checkbox-toggle):not(.acf-checkbox-custom), .acf-checkbox-custom:checked + input[type="text"]'
+			).each( function () {
 				val.push( $( this ).val() );
 			} );
 			return val.length ? val : false;
@@ -88,12 +131,24 @@
 			}
 		},
 
-		onClickAdd: function ( e, $el ) {
-			var html =
+		/**
+		 * Builds a custom value row: a checked checkbox and an enabled text input holding the value.
+		 *
+		 * @param {string} value The custom value.
+		 * @return {jQuery} The row's <li>.
+		 */
+		$customRow: function ( value ) {
+			const $row = $(
 				'<li><input class="acf-checkbox-custom" type="checkbox" checked="checked" /><input type="text" name="' +
-				this.getInputName() +
-				'[]" /></li>';
-			$el.parent( 'li' ).before( html );
+					acf.strEscape( this.getInputName() ) +
+					'[]" /></li>'
+			);
+			$row.find( 'input[type="text"]' ).val( value );
+			return $row;
+		},
+
+		onClickAdd: function ( e, $el ) {
+			$el.parent( 'li' ).before( this.$customRow( '' ) );
 			$el.parent( 'li' )
 				.parent()
 				.find( 'input[type="text"]' )
@@ -116,21 +171,30 @@
 		},
 
 		onClickCustom: function ( e, $el ) {
-			var checked = $el.prop( 'checked' );
-			var $text = $el.next( 'input[type="text"]' );
+			this.setCustomRowChecked( $el, $el.prop( 'checked' ) );
+		},
 
-			// checked
+		/**
+		 * Switches a custom value row on or off. Its text input is only submitted while the row is
+		 * on, and an empty row is removed when switched off.
+		 *
+		 * @param {jQuery}  $checkbox The row's .acf-checkbox-custom checkbox.
+		 * @param {boolean} checked   Whether the row is on.
+		 */
+		setCustomRowChecked: function ( $checkbox, checked ) {
+			const $text = $checkbox.next( 'input[type="text"]' );
+
+			$checkbox.prop( 'checked', checked );
+
+			// Lock-aware, so the text stays disabled while conditional logic hides the field.
 			if ( checked ) {
-				$text.prop( 'disabled', false );
-
-				// not checked
+				acf.enable( $text, 'checkbox-custom' );
 			} else {
-				$text.prop( 'disabled', true );
+				acf.disable( $text, 'checkbox-custom' );
+			}
 
-				// remove
-				if ( $text.val() == '' ) {
-					$el.parent( 'li' ).remove();
-				}
+			if ( ! checked && $text.val() === '' ) {
+				$checkbox.parent( 'li' ).remove();
 			}
 		},
 
