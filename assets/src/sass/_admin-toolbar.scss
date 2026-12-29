@@ -339,7 +339,7 @@
 }
 
 // WP core also pads #wpbody by this same amount at this breakpoint; our spacer above already reserves it, so cancel the duplicate.
-.acf-admin-toolbar + #wpbody {
+.acf-admin-toolbar ~ #wpbody {
 
 	@media screen and (max-width: 600px) {
 		padding-top: 0;

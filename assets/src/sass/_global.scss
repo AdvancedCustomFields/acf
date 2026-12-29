@@ -2074,6 +2074,22 @@ body.acf-admin-page {
 	#wpwrap #wpcontent {
 		padding: 0;
 	}
+
+	// WP < 7.2 only shifts #wpbody for the mobile menu, leaving our header over it. Shift #wpcontent instead.
+	@media screen and (max-width: 782px) {
+		#wpwrap.wp-responsive-open {
+			overflow-x: clip; // Core's `hidden` breaks our sticky toolbar.
+
+			#wpcontent {
+				position: static; // Keeps the admin bar in place.
+				margin-inline: 16em -16em;
+			}
+
+			#wpbody {
+				inset: auto;
+			}
+		}
+	}
 }
 
 /*-------------------------------------------------------------------
