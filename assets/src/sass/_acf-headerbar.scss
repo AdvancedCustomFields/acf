@@ -85,8 +85,6 @@
 
 	@media screen and (max-width: 600px) {
 		justify-content: space-between;
-		position: relative;
-		top: 46px;
 		min-height: 64px;
 		padding: {
 			right: 12px;
@@ -182,12 +180,6 @@
 			left: 8px;
 		};
 	}
-
-	@media screen and (max-width: $sm) {
-		position: relative;
-		top: 46px;
-	}
-
 
 	.acf-headerbar-inner {
 
