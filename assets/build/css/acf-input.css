@@ -1431,6 +1431,7 @@ html[dir=rtl] .acf-switch + span {
   display: flex;
   align-items: center;
   justify-items: center;
+  width: fit-content;
 }
 
 /* in media modal */
